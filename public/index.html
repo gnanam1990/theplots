@@ -1,0 +1,227 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>$CRYPT — the graveyard</title>
+<meta name="description" content="A memorial for every coin that died. Not your keys, not your afterlife.">
+<link rel="canonical" href="https://theplots.fun/">
+<link rel="icon" href="/icon.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://theplots.fun/">
+<meta property="og:site_name" content="theplots.fun">
+<meta property="og:title" content="$CRYPT — the grounds">
+<meta property="og:description" content="A memorial for every coin that died. Not your keys, not your afterlife.">
+<meta property="og:image" content="https://theplots.fun/og.png">
+<meta property="og:image:width" content="1500">
+<meta property="og:image:height" content="500">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="$CRYPT — the grounds">
+<meta name="twitter:description" content="A memorial for every coin that died. Not your keys, not your afterlife.">
+<meta name="twitter:image" content="https://theplots.fun/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#14120F; --earth:#231F1A; --mound:#2C2721;
+    --stone:#C9C2B4; --stone-lit:#D8D1C4; --groove:#4A4339;
+    --muted:#6E6659; --edge:#3A342C; --sprout:#6B9E59;
+    --display:'Cinzel',Georgia,serif; --body:'EB Garamond',Georgia,serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--void);color:var(--stone);
+    font-family:var(--body);font-size:19px;line-height:1.7;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  a{color:var(--stone)}
+  :focus-visible{outline:2px solid var(--sprout);outline-offset:3px}
+
+  .gate{min-height:92vh;display:flex;flex-direction:column;justify-content:center;
+    align-items:center;text-align:center;padding:80px 24px 0}
+  .gate h1{font-family:var(--display);font-weight:700;letter-spacing:.14em;
+    font-size:clamp(46px,11vw,104px);margin:0;color:var(--stone-lit)}
+  .gate .sub{font-family:var(--display);font-weight:500;letter-spacing:.34em;
+    font-size:clamp(11px,2.4vw,15px);color:var(--muted);margin:22px 0 0;text-transform:uppercase}
+  .gate .creed{font-size:clamp(21px,4.2vw,30px);font-style:italic;color:var(--stone);
+    margin:56px 0 0;max-width:19ch;line-height:1.45}
+  .scroll{margin-top:auto;padding:52px 0 30px;font-family:var(--mono);
+    font-size:12px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
+
+  .horizon{height:190px;background:linear-gradient(var(--void),var(--earth));
+    border-bottom:1px solid var(--edge)}
+
+  .field{background:var(--earth);padding:0 0 96px}
+  .field h2{font-family:var(--display);font-weight:600;letter-spacing:.2em;
+    font-size:15px;color:var(--muted);text-transform:uppercase;
+    margin:0;padding:64px 0 8px;text-align:center}
+  .count{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--muted);
+    text-align:center;margin:0 0 52px}
+
+  .plots{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(228px,1fr))}
+  .plot{background:none;border:0;padding:0;cursor:default;
+    opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+  .plot.seen{opacity:1;transform:none}
+  .plot svg{display:block;width:100%;height:auto}
+  .plot .say{font-size:16px;font-style:italic;color:var(--muted);
+    text-align:center;margin:12px 4px 0;line-height:1.5;min-height:2.6em}
+
+  .own{background:var(--earth);border-top:1px solid var(--edge);padding:88px 0 96px;text-align:center}
+  .own .lede{font-family:var(--display);font-weight:600;letter-spacing:.2em;font-size:15px;
+    color:var(--muted);text-transform:uppercase;margin:0 0 44px}
+  .own figure{margin:0 auto;max-width:330px}
+  .own svg{display:block;width:100%;height:auto}
+  .own p{font-size:clamp(19px,3.4vw,25px);font-style:italic;max-width:26ch;
+    margin:34px auto 0;line-height:1.5}
+
+  .ca{background:var(--void);padding:66px 0;text-align:center;border-top:1px solid var(--edge)}
+  .ca span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;
+    color:var(--muted);text-transform:uppercase;margin-bottom:14px}
+  .ca code{font-family:var(--mono);font-size:clamp(11px,2.6vw,15px);color:var(--stone);
+    word-break:break-all;padding:12px 16px;border:1px solid var(--edge);display:inline-block}
+
+  .bury{background:var(--void);padding:0 0 110px;text-align:center}
+  .bury h2{font-family:var(--display);font-weight:700;letter-spacing:.1em;
+    font-size:clamp(28px,6vw,48px);color:var(--stone-lit);margin:0 0 18px}
+  .bury p{color:var(--muted);max-width:44ch;margin:0 auto 34px}
+  .form{display:flex;gap:12px;max-width:520px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+  .form input{flex:1 1 240px;background:var(--earth);border:1px solid var(--edge);
+    color:var(--stone);font-family:var(--mono);font-size:14px;padding:15px 16px}
+  .form input::placeholder{color:var(--muted)}
+  .form button{background:var(--sprout);border:1px solid var(--sprout);color:#12200E;
+    font-family:var(--display);font-weight:600;letter-spacing:.14em;font-size:13px;
+    text-transform:uppercase;padding:15px 26px;cursor:pointer}
+  .form button:hover{background:var(--stone);border-color:var(--stone)}
+
+  footer{background:var(--void);border-top:1px solid var(--edge);padding:34px 0 46px;
+    text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+    color:var(--muted);text-transform:uppercase}
+  footer a{color:var(--muted);text-decoration:none;margin:0 10px}
+  footer a:hover{color:var(--stone)}
+  footer .joke{font-family:var(--body);font-size:15px;font-style:italic;
+    letter-spacing:0;text-transform:none;color:var(--muted);margin:22px 0 0;opacity:.75}
+
+  @media (prefers-reduced-motion:reduce){
+    .plot{opacity:1;transform:none;transition:none}
+  }
+</style>
+
+<header class="gate">
+  <h1>$CRYPT</h1>
+  <p class="sub">a memorial for every coin that died</p>
+  <p class="creed">Not your keys, not your afterlife.</p>
+  <p class="scroll">Walk in ↓</p>
+</header>
+
+<div class="horizon"></div>
+
+<main>
+  <section class="field">
+    <div class="wrap">
+      <h2>The grounds</h2>
+      <p class="count" id="count"></p>
+      <div class="plots" id="plots"></div>
+    </div>
+  </section>
+
+  <section class="own">
+    <div class="wrap">
+      <p class="lede">Plot 00 — reserved</p>
+      <figure id="ownstone"></figure>
+      <p>This one dies too. When it does, I carve the date myself and post it here.</p>
+    </div>
+  </section>
+
+  <section class="ca">
+    <span>Contract address</span>
+    <code id="ca">not yet buried — launching soon</code>
+  </section>
+
+  <section class="bury">
+    <div class="wrap">
+      <h2>Bury your worst</h2>
+      <p>Every holder gets a plot. Name the coin that took your money and it gets carved into the grounds.</p>
+      <div class="form">
+        <input id="tick" maxlength="14" placeholder="TICKER" aria-label="Ticker of the coin that died">
+        <button id="send">Request a headstone</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a href="https://x.com/">X</a>
+  <a href="https://pump.fun/">pump.fun</a>
+  <a href="https://dexscreener.com/">DexScreener</a>
+  <p class="joke">theplots.fun — the name is the joke.</p>
+</footer>
+
+<script>
+const GRAVES = [
+  ["MT. GOX",     "2010 — 2014", "850,000 coins. Gone."],
+  ["BITCONNECT",  "2016 — 2018", "The scream still echoes."],
+  ["SQUID",       "2021 — 2021", "You could buy. That was all."],
+  ["SAFEMOON",    "2021 — 2023", "To the moon."],
+  ["LUNA",        "2019 — 2022", "It was supposed to be stable."],
+  ["CELSIUS",     "2017 — 2022", "Unbank yourself."],
+  ["FTT",         "2019 — 2022", "The books were fiction."],
+  ["QUADRIGA",    "2013 — 2019", "The keys died with him."],
+  ["THE DRIVE",   "2013 —",      "Still in the landfill."],
+  ["SATOSHI",     "2009 —",      "Still waiting."]
+];
+
+const C = {stone:"#C9C2B4",lit:"#D8D1C4",groove:"#4A4339",catch:"#8C8476",
+           edge:"#9A9284",earth:"#231F1A",mound:"#2C2721",sprout:"#6B9E59",
+           stem:"#5C8A4E",leaf:"#568044"};
+
+function carve(cx,y,txt,size,weight,ls){
+  const d = Math.max(2,size*0.035);
+  const f = "'Cinzel',Georgia,serif";
+  return `<text x="${cx}" y="${y+d}" text-anchor="middle" font-family="${f}" font-size="${size}"
+    font-weight="${weight}" letter-spacing="${ls}" fill="${C.catch}">${txt}</text>
+    <text x="${cx}" y="${y}" text-anchor="middle" font-family="${f}" font-size="${size}"
+    font-weight="${weight}" letter-spacing="${ls}" fill="${C.groove}">${txt}</text>`;
+}
+
+function headstone(ticker,dates,withSprout){
+  const cx=300,base=472,hw=190,top=120,sh=top+hw,ihw=hw-28,ish=sh+11;
+  const fs = ticker.length<=8 ? 62 : 44;
+  return `<svg viewBox="0 0 600 520" role="img" aria-label="${ticker}, ${dates}">
+    <rect x="0" y="470" width="600" height="50" fill="${C.earth}"/>
+    <ellipse cx="300" cy="474" rx="200" ry="15" fill="${C.mound}"/>
+    <path d="M${cx-hw} ${base} L${cx-hw} ${sh} A${hw} ${hw} 0 0 1 ${cx+hw} ${sh} L${cx+hw} ${base} Z" fill="${C.stone}"/>
+    <path d="M${cx-hw} ${base} L${cx-hw} ${sh} A${hw} ${hw} 0 0 1 ${cx} ${top} L${cx} ${base} Z" fill="${C.lit}"/>
+    <path d="M${cx-ihw} ${base} L${cx-ihw} ${ish} A${ihw} ${ihw} 0 0 1 ${cx+ihw} ${ish} L${cx+ihw} ${base}"
+      fill="none" stroke="${C.edge}" stroke-width="2.2" opacity="0.7"/>
+    ${carve(cx,286,ticker,fs,600,fs*0.05)}
+    ${carve(cx,352,dates,26,500,3)}
+    ${withSprout?`<g transform="translate(452 472) scale(0.85)">
+      <path d="M0 0 C0 -34 10 -48 7 -66" fill="none" stroke="${C.stem}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M7 -44 C22 -49 32 -64 29 -76 C14 -73 4 -58 7 -44 Z" fill="${C.sprout}"/>
+      <path d="M3 -26 C-12 -30 -20 -43 -17 -54 C-3 -50 5 -37 3 -26 Z" fill="${C.leaf}"/></g>`:""}
+  </svg>`;
+}
+
+const plots = document.getElementById("plots");
+GRAVES.forEach(([t,d,say])=>{
+  const el = document.createElement("figure");
+  el.className = "plot";
+  el.innerHTML = headstone(t,d,false) + `<figcaption class="say">${say}</figcaption>`;
+  plots.appendChild(el);
+});
+document.getElementById("count").textContent = GRAVES.length + " plots occupied";
+document.getElementById("ownstone").innerHTML = headstone("$CRYPT","2026 —",true);
+
+const io = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("seen"); io.unobserve(e.target);} });
+},{threshold:0.15});
+document.querySelectorAll(".plot").forEach(p=>io.observe(p));
+
+function bury(){
+  const t = document.getElementById("tick").value.trim().toUpperCase().replace(/^\$/,"");
+  if(!t) { document.getElementById("tick").focus(); return; }
+  const text = `$${t} is dead. Carve it into the grounds.\n\n$CRYPT — a memorial for every coin that died.`;
+  window.open("https://x.com/intent/post?text=" + encodeURIComponent(text), "_blank", "noopener");
+}
+document.getElementById("send").addEventListener("click", bury);
+document.getElementById("tick").addEventListener("keydown", e=>{ if(e.key==="Enter") bury(); });
+</script>

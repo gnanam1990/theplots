@@ -1,0 +1,13 @@
+{
+  "name": "theplots",
+  "version": "1.0.0",
+  "description": "theplots.fun — a memorial for every coin that died",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
