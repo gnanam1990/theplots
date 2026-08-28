@@ -1,11 +1,12 @@
 {
   "name": "theplots",
   "version": "1.0.0",
-  "description": "theplots.fun — a memorial for every coin that died",
+  "description": "theplots.fun \u2014 a memorial for every coin that died",
   "private": true,
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "./smoke.sh"
   },
   "engines": {
     "node": ">=18"
