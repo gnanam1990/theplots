@@ -1,0 +1,550 @@
+/*
+ * The page around the Ask: the gate, the grounds, plot 00 and the burial form. Colours and
+ * sizes come from tokens.css only. One concept throughout: carved stone at night, lit by a
+ * single candle (the accent).
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--space-7);
+  background: var(--bg);
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-16);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+a {
+  color: var(--text);
+}
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.wrap {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--page-pad);
+}
+
+/* ---- shared type: overlines, carved display and the candle ---- */
+.overline {
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0;
+}
+.carved-display {
+  font-family: var(--font-carved);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--stone-lit);
+  /* the same depth the headstones carve: a darker catch just under each letter */
+  text-shadow: 0 0.025em 0 var(--groove);
+}
+.candle {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+
+/* ---- buttons: one primary (the candle), the rest outlined ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-16);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-press) ease,
+    border-color var(--dur-press) ease,
+    color var(--dur-press) ease;
+}
+.btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--stone-edge);
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* ---- top bar ---- */
+.topbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+}
+.topbar .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 64px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  font-family: var(--font-carved);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--stone-lit);
+  text-decoration: none;
+}
+.topnav {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.topnav::-webkit-scrollbar {
+  display: none;
+}
+.topnav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: var(--fs-14);
+  white-space: nowrap;
+  transition: color var(--dur-press) ease, background-color var(--dur-press) ease;
+}
+.topnav a:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+@media (max-width: 599px) {
+  .topnav a.optional {
+    display: none;
+  }
+}
+
+/* ---- the gate ---- */
+.gate {
+  min-height: min(76vh, 680px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 96px var(--page-pad) 0;
+}
+.gate h1 {
+  font-size: clamp(3rem, 11vw, 6.5rem);
+  letter-spacing: 0.14em;
+  margin: 0;
+  line-height: 1.05;
+}
+.gate .sub {
+  font-family: var(--font-carved);
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  font-size: clamp(0.75rem, 2.4vw, 0.9375rem);
+  color: var(--text-muted);
+  margin: var(--space-5) 0 0;
+  text-transform: uppercase;
+}
+.gate .creed {
+  font-size: clamp(1.25rem, 3.6vw, 1.75rem);
+  font-weight: 400;
+  color: var(--text);
+  margin: var(--space-6) 0 0;
+  max-width: 24ch;
+  line-height: 1.4;
+}
+.gate .cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 0;
+}
+.gate .scroll {
+  margin-top: auto;
+  padding: var(--space-7) 0 var(--space-5);
+}
+
+.horizon {
+  height: 120px;
+  background: linear-gradient(var(--bg), var(--bg-field));
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---- the grounds ---- */
+.field {
+  background: var(--bg-field);
+  padding: 0 0 var(--space-7);
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-7) 0 var(--space-6);
+}
+.section-head h2 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  margin: var(--space-2) 0 0;
+  line-height: 1.15;
+}
+.section-head .lede {
+  color: var(--text-muted);
+  max-width: 56ch;
+  margin: var(--space-2) 0 0;
+}
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: var(--space-1) var(--space-3);
+}
+
+.plots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-5) var(--space-4);
+  --per-row: 2;
+}
+@media (min-width: 640px) {
+  .plots {
+    --per-row: 4;
+  }
+}
+@media (min-width: 1024px) {
+  .plots {
+    --per-row: 5;
+    gap: var(--space-6) var(--space-5);
+  }
+}
+.plot {
+  margin: 0;
+  flex: 0 0 calc((100% - (var(--per-row) - 1) * var(--space-4)) / var(--per-row));
+  border-radius: var(--radius-card);
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity var(--dur-enter) var(--ease-out),
+    transform var(--dur-enter) var(--ease-out),
+    outline-color var(--dur-pop) ease;
+  outline: 2px solid transparent;
+  outline-offset: 6px;
+}
+@media (min-width: 1024px) {
+  .plot {
+    flex-basis: calc((100% - (var(--per-row) - 1) * var(--space-5)) / var(--per-row));
+  }
+}
+.plot.seen {
+  opacity: 1;
+  transform: none;
+}
+.plot:focus,
+.plot:focus-visible {
+  outline-color: var(--focus-ring);
+}
+.plot .no {
+  text-align: center;
+  margin: 0 0 var(--space-1);
+}
+.plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.plot .say {
+  font-size: var(--fs-14);
+  color: var(--text-muted);
+  text-align: center;
+  margin: var(--space-2) var(--space-1) 0;
+  line-height: 1.45;
+  min-height: 2.9em;
+}
+
+/* the headstone drawing, shared with the Ask (classes instead of colours in the markup) */
+.hs-ground {
+  fill: var(--earth);
+}
+.hs-mound {
+  fill: var(--mound);
+}
+.hs-face {
+  fill: var(--stone);
+}
+.hs-lit {
+  fill: var(--stone-lit);
+}
+.hs-edge {
+  fill: none;
+  stroke: var(--stone-edge);
+  stroke-width: 2.2;
+  opacity: 0.7;
+}
+.hs-catch {
+  fill: var(--catch);
+}
+.hs-groove {
+  fill: var(--groove);
+}
+.hs-stem {
+  fill: none;
+  stroke: var(--sprout-stem);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.hs-sprout {
+  fill: var(--sprout);
+}
+.hs-leaf {
+  fill: var(--sprout-leaf);
+}
+
+/* ---- plot 00, reserved ---- */
+.own {
+  background: var(--bg-field);
+  border-top: 1px solid var(--line);
+  padding: var(--space-7) 0;
+}
+.own-grid {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .own-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-7);
+  }
+}
+.own figure {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 360px;
+}
+.own svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.own h2 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  margin: var(--space-2) 0 0;
+  line-height: 1.15;
+}
+.own .words {
+  font-size: clamp(1.125rem, 2.4vw, 1.375rem);
+  max-width: 34ch;
+  margin: var(--space-4) 0 0;
+  line-height: 1.5;
+}
+
+/* the contract address, set on a small stone plate */
+.ca {
+  margin: var(--space-6) 0 0;
+  max-width: 560px;
+}
+.ca-plate {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  background: var(--stone);
+  border-radius: var(--radius-card);
+  outline: 1px solid var(--stone-edge);
+  outline-offset: -5px;
+}
+.ca-plate code {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-14);
+  font-weight: 500;
+  color: var(--on-stone);
+  overflow-wrap: anywhere;
+}
+.ca-copy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--on-stone-muted);
+  background: transparent;
+  color: var(--on-stone);
+  font-family: var(--font-sans);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-press) ease;
+}
+.ca-copy:hover {
+  background: var(--stone-lit);
+}
+.ca-copy:focus-visible {
+  outline-color: var(--on-stone);
+}
+.ca-copy svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---- bury your worst ---- */
+.bury {
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  padding: var(--space-7) 0;
+  text-align: center;
+}
+.bury h2 {
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  margin: var(--space-2) 0 var(--space-3);
+}
+.bury p {
+  color: var(--text-muted);
+  max-width: 48ch;
+  margin: 0 auto var(--space-5);
+}
+.bury-form {
+  display: flex;
+  gap: var(--space-3);
+  max-width: 560px;
+  margin: 0 auto;
+}
+.field-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--target);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-16);
+  padding: 0 var(--space-4);
+  transition: border-color var(--dur-press) ease;
+}
+.field-input::placeholder {
+  color: var(--text-muted);
+}
+.field-input:hover {
+  border-color: var(--stone-edge);
+}
+@media (max-width: 599px) {
+  .bury-form {
+    flex-direction: column;
+  }
+}
+
+footer {
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  padding: var(--space-6) 0 var(--space-7);
+  text-align: center;
+}
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+footer nav a:hover {
+  color: var(--text);
+}
+footer .joke {
+  font-size: var(--fs-14);
+  color: var(--text-muted);
+  margin: var(--space-3) 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .plot {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

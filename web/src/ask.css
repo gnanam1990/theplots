@@ -1,42 +1,909 @@
-/* The Ask island. Reuses the page's colour and type variables from public/index.html. */
-.ask { background: var(--void); border-top: 1px solid var(--edge); padding: 80px 0 90px; text-align: center; }
-.ask h2 { font-family: var(--display); font-weight: 700; letter-spacing: .1em; font-size: clamp(28px, 6vw, 48px); color: var(--stone-lit); margin: 0 0 12px; }
-.ask .lede { color: var(--muted); max-width: 46ch; margin: 0 auto 30px; }
-.ask-panel { max-width: 760px; margin: 0 auto; }
-.ask-examples { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 18px 0 0; }
-.ask-examples button { background: none; border: 1px solid var(--edge); color: var(--stone); font-family: var(--mono); font-size: 12px; padding: 8px 12px; cursor: pointer; }
-.ask-examples button:hover { border-color: var(--stone); }
-.ask-form button:disabled { opacity: .6; cursor: progress; }
-.ask-error { color: var(--stone-lit); font-style: italic; margin: 20px 0 0; }
-.ask-answer { margin: 34px 0 0; text-align: left; }
-.ask-mode { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--edge); padding: 8px 12px; margin: 0 0 22px; }
-.ask-screen h3 { font-family: var(--display); font-weight: 600; letter-spacing: .14em; color: var(--stone-lit); font-size: clamp(18px, 3.6vw, 24px); text-transform: uppercase; text-align: center; margin: 0 0 22px; }
-.ask-blocks { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: start; }
-.ask-stone { margin: 0; text-align: center; }
-.ask-stone svg { display: block; width: 100%; height: auto; max-width: 320px; margin: 0 auto; }
-.ask-stone figcaption { font-style: italic; color: var(--muted); margin: 10px 0 0; }
-.ask-link { background: none; border: 0; color: var(--sprout); font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; margin: 10px 0 0; padding: 6px; }
-.ask-obit { border: 1px solid var(--edge); background: var(--earth); padding: 22px 24px; }
-.ask-obit h4 { font-family: var(--display); letter-spacing: .14em; margin: 0 0 4px; color: var(--stone-lit); }
-.ask-obit blockquote { font-size: 22px; font-style: italic; margin: 16px 0; color: var(--stone-lit); }
-.ask-dates, .ask-source, .ask-count { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; color: var(--muted); margin: 0; }
-.ask-index { grid-column: 1 / -1; border: 1px solid var(--edge); background: var(--earth); padding: 18px 22px; }
-.ask-index ul { list-style: none; margin: 10px 0 0; padding: 0; }
-.ask-index li { display: grid; grid-template-columns: minmax(110px, auto) minmax(110px, auto) 1fr; gap: 14px; padding: 8px 0; border-top: 1px solid var(--edge); align-items: baseline; }
-.ask-index a { font-family: var(--display); letter-spacing: .1em; color: var(--stone-lit); }
-.ask-epitaph { font-style: italic; color: var(--muted); }
-.ask-chart { grid-column: 1 / -1; border: 1px solid var(--edge); background: var(--earth); padding: 18px 22px; margin: 0; }
-.ask-chart svg { display: block; width: 100%; height: auto; }
-.ask-chart-name { font-family: var(--display); letter-spacing: .08em; font-size: 15px; fill: var(--stone-lit); }
-.ask-chart-year { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
-.ask-chart-bar { fill: var(--stone); }
-.ask-chart-bar.open { fill: none; stroke: var(--stone); stroke-width: 2; stroke-dasharray: 6 4; }
-.ask-chart-axis { stroke: var(--edge); stroke-width: 1; }
-.ask-chart ul { list-style: none; margin: 12px 0 8px; padding: 0; font-size: 14px; color: var(--stone); }
-.ask-chart li { padding: 3px 0; }
-.ask-last a.ask-link { display: inline-block; padding-left: 0; text-decoration: none; }
-.ask-notice { grid-column: 1 / -1; border-left: 3px solid var(--sprout); background: var(--earth); padding: 14px 18px; margin: 0; font-style: italic; }
-.ask-source-code { margin: 26px 0 0; font-family: var(--mono); font-size: 12px; color: var(--muted); }
-.ask-source-code pre { white-space: pre-wrap; word-break: break-word; border: 1px solid var(--edge); padding: 12px; }
-.plot:focus { outline: 2px solid var(--sprout); outline-offset: 6px; }
-@media (max-width: 560px) { .ask-index li { grid-template-columns: 1fr; gap: 2px; } }
+/*
+ * The Ask island. Colours, sizes and motion come from tokens.css; shared pieces (buttons,
+ * overlines, the headstone classes) from site.css. The answer reads top to bottom: what you
+ * asked and the mode, the epitaph plate (the verdict), three stat plaques, then the blocks
+ * on a 12-column grid (a stone beside its words, an index beside its chart).
+ */
+.ask {
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  padding: 0 0 var(--space-7);
+}
+.ask .section-head {
+  padding-bottom: var(--space-5);
+}
+.ask-panel {
+  display: grid;
+  gap: var(--space-4);
+}
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* ---- the ask bar and its example chips ---- */
+.ask-bar {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 760px;
+}
+.ask-bar-row {
+  display: flex;
+  gap: var(--space-3);
+}
+.ask-bar-row .btn {
+  min-width: 112px;
+}
+.ask-bar .field-input {
+  font-family: var(--font-sans);
+}
+.ask-counter {
+  margin: 0;
+  font-size: var(--fs-13);
+  color: var(--text-muted);
+  text-align: right;
+}
+@media (max-width: 599px) {
+  .ask-bar-row {
+    flex-direction: column;
+  }
+}
+.btn:disabled,
+.ask-chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-primary:disabled:hover {
+  background: var(--accent);
+}
+
+.ask-examples {
+  display: flex;
+  gap: var(--space-2);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+  margin: 0 -2px;
+}
+.ask-examples::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .ask-examples {
+    flex-wrap: wrap;
+  }
+}
+.ask-chip {
+  flex: none;
+  white-space: nowrap;
+  min-height: var(--target);
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-14);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-press) ease,
+    border-color var(--dur-press) ease;
+}
+.ask-chip:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--stone-edge);
+}
+
+/* ---- error, with retry; the last good answer stays below it ---- */
+.ask-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--tint-negative);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--status-negative);
+  border-radius: var(--radius-card);
+}
+.ask-error .icon,
+.ask-error strong {
+  color: var(--status-negative);
+}
+.ask-error p {
+  flex: 1 1 220px;
+  margin: 0;
+}
+
+/* ---- the answer region ---- */
+.ask-answer {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.ask-answer.is-busy > :not(.ask-skeleton) {
+  opacity: 0.55;
+  transition: opacity var(--dur-press) ease;
+}
+.ask-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.ask-asked {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ask-asked q {
+  font-size: var(--fs-16);
+  color: var(--text);
+}
+.ask-badge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  min-height: 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: var(--fs-13);
+  color: var(--text-muted);
+}
+.ask-badge strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.ask-badge .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--text);
+}
+
+.ask-screen {
+  display: grid;
+  gap: var(--space-4);
+}
+@media (min-width: 1024px) {
+  .ask-screen,
+  .ask-answer,
+  .ask-skeleton {
+    gap: var(--space-5);
+  }
+}
+
+/* ---- the epitaph plate: the verdict, carved into stone like the headstones ---- */
+.ask-plate {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  color: var(--on-stone);
+  background: linear-gradient(100deg, var(--stone-lit), var(--stone) 62%);
+  border-radius: var(--radius-hero);
+  /* the engraved border line the headstones carry, set inside the edge */
+  outline: 1px solid var(--stone-edge);
+  outline-offset: -9px;
+  animation: ask-in var(--dur-enter) var(--ease-out) both;
+}
+@media (min-width: 768px) {
+  .ask-plate {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: var(--space-6) var(--space-6);
+    gap: var(--space-5);
+  }
+}
+.ask-plate-over {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--on-stone-muted);
+}
+.ask-plate h3 {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-carved);
+  font-weight: 700;
+  font-size: var(--fs-hero);
+  line-height: 1.12;
+  letter-spacing: 0.04em;
+  color: var(--groove);
+  text-shadow: 0 0.035em 0 var(--catch);
+}
+.ask-plate-subject {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-14);
+  color: var(--on-stone);
+}
+.ask-plate-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+@media (min-width: 768px) {
+  .ask-plate-side {
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+.ask-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ask-pill .icon {
+  width: 16px;
+  height: 16px;
+}
+.tone-neutral {
+  color: var(--status-neutral);
+}
+.tone-negative {
+  color: var(--status-negative);
+}
+.tone-unknown {
+  color: var(--status-unknown);
+}
+.ask-figure {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+.ask-figure-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--on-stone-muted);
+}
+.ask-figure-value {
+  font-family: var(--font-carved);
+  font-weight: 700;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1;
+  color: var(--groove);
+  text-shadow: 0 0.035em 0 var(--catch);
+}
+.ask-figure-unit {
+  font-size: 0.5em;
+  letter-spacing: 0.08em;
+}
+
+/* ---- stat plaques: equal width, equal height ---- */
+.ask-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--space-3);
+  margin: 0;
+  animation: ask-in var(--dur-enter) var(--ease-out) both;
+}
+.ask-stats > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+@media (min-width: 640px) {
+  .ask-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  .ask-stats > :last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+.ask-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+.ask-stat dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.ask-stat dd {
+  margin: 0;
+  font-size: var(--fs-28);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 639px) {
+  .ask-stat {
+    padding: var(--space-3);
+  }
+  .ask-stat dd {
+    font-size: var(--fs-24);
+  }
+}
+.ask-stat dd span {
+  font-size: var(--fs-14);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+/* ---- the block grid ---- */
+.ask-blocks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: stretch;
+}
+@media (min-width: 900px) {
+  .ask-blocks {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+  .ask-slot[data-span="4"] {
+    grid-column: span 4;
+  }
+  .ask-slot[data-span="5"] {
+    grid-column: span 5;
+  }
+  .ask-slot[data-span="6"] {
+    grid-column: span 6;
+  }
+  .ask-slot[data-span="7"] {
+    grid-column: span 7;
+  }
+  .ask-slot[data-span="8"] {
+    grid-column: span 8;
+  }
+  .ask-slot[data-span="12"] {
+    grid-column: 1 / -1;
+  }
+}
+.ask-slot {
+  display: flex;
+  min-width: 0;
+  animation: ask-in var(--dur-enter) var(--ease-out) both;
+}
+.ask-slot > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+@keyframes ask-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---- a card: one level, never nested ---- */
+.ask-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+@media (min-width: 768px) {
+  .ask-card {
+    padding: var(--space-5);
+  }
+}
+.ask-card-head {
+  display: grid;
+  gap: var(--space-1);
+}
+.ask-card h4 {
+  margin: 0;
+  font-family: var(--font-carved);
+  font-weight: 700;
+  font-size: var(--fs-20);
+  letter-spacing: 0.1em;
+  color: var(--stone-lit);
+}
+.ask-dates,
+.ask-source,
+.ask-count,
+.ask-plotno {
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+  color: var(--text-muted);
+  margin: 0;
+}
+.ask-source {
+  line-height: 1.5;
+}
+.ask-action {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* the stone, standing in its plot */
+.ask-stone {
+  align-items: center;
+  text-align: center;
+}
+.ask-stone > svg {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: auto 0;
+}
+@media (max-width: 599px) {
+  .ask-stone > svg {
+    max-width: 220px;
+  }
+}
+.ask-stone figcaption {
+  color: var(--text-muted);
+  font-size: var(--fs-16);
+  margin: 0;
+}
+.ask-stone .ask-action {
+  align-self: center;
+  margin-top: 0;
+}
+
+/* obituary and last words: the epitaph on its own stone plate */
+.ask-lifespan {
+  margin: 0;
+  font-size: var(--fs-18);
+}
+.ask-epitaph {
+  margin: 0;
+  padding: var(--space-5) var(--space-5);
+  background: linear-gradient(100deg, var(--stone-lit), var(--stone) 62%);
+  border-radius: var(--radius-card);
+  outline: 1px solid var(--stone-edge);
+  outline-offset: -7px;
+}
+.ask-epitaph p {
+  margin: 0;
+  font-family: var(--font-carved);
+  font-weight: 600;
+  font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  text-align: center;
+  color: var(--groove);
+  text-shadow: 0 0.035em 0 var(--catch);
+}
+.ask-last .ask-epitaph {
+  padding: var(--space-6) var(--space-5);
+}
+
+/* the obituary's timeline: born, buried, carved into its plot */
+.ask-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.ask-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+.ask-timeline li:last-child {
+  padding-bottom: 0;
+}
+/* the connector between steps */
+.ask-timeline li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 34px;
+  bottom: 2px;
+  width: 2px;
+  background: var(--line);
+}
+.ask-tl-dot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--stone);
+}
+.ask-tl-dot .icon {
+  width: 16px;
+  height: 16px;
+}
+.ask-timeline .is-open .ask-tl-dot {
+  border-style: dashed;
+}
+.ask-tl-title {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: 600;
+  line-height: 32px;
+}
+.ask-tl-meta {
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--text-muted);
+}
+
+/* the index: a real table, stacked rows when its box is narrow */
+.ask-index {
+  container-type: inline-size;
+}
+.ask-index table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-14);
+}
+.ask-index caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 0 var(--space-3);
+  text-align: left;
+}
+.ask-index th,
+.ask-index td {
+  height: 48px;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+.ask-index th:first-child,
+.ask-index td:first-child {
+  padding-left: 0;
+}
+.ask-index thead th {
+  height: auto;
+  padding-top: 0;
+  border-top: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.ask-index tbody th {
+  font-weight: 400;
+}
+.ask-index tbody th a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  font-family: var(--font-carved);
+  font-weight: 700;
+  font-size: var(--fs-16);
+  letter-spacing: 0.08em;
+  color: var(--stone-lit);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+.ask-index tbody th a:hover {
+  text-decoration-color: var(--stone-lit);
+}
+.ask-index .ask-dates {
+  white-space: nowrap;
+}
+.ask-epitaph-cell {
+  color: var(--text-muted);
+}
+@container (max-width: 520px) {
+  .ask-index thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .ask-index tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-3);
+    padding: var(--space-2) 0 var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+  .ask-index tbody th,
+  .ask-index tbody td {
+    display: block;
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+  .ask-index .ask-epitaph-cell {
+    grid-column: 1 / -1;
+  }
+}
+
+/* the lifespan chart: HTML bars, so its words stay readable at any width */
+.ask-chart-plot {
+  --label-w: 112px;
+  display: grid;
+  grid-template-columns: var(--label-w) minmax(0, 1fr);
+  grid-auto-rows: 36px;
+  position: relative;
+}
+@media (max-width: 599px) {
+  .ask-chart-plot {
+    --label-w: 92px;
+  }
+}
+.ask-chart-lines {
+  grid-column: 2;
+  grid-row: 1 / span var(--chart-rows);
+  position: relative;
+}
+.ask-chart-lines span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+.ask-chart-name {
+  grid-column: 1;
+  align-self: center;
+  padding-right: var(--space-3);
+  font-family: var(--font-carved);
+  font-weight: 700;
+  font-size: var(--fs-13);
+  letter-spacing: 0.06em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ask-chart-track {
+  grid-column: 2;
+  position: relative;
+}
+.ask-chart-bar {
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  background: var(--stone);
+  border-radius: 4px;
+}
+/* an open stone: no death year carved, so the bar runs on, dashed, to the edge */
+.ask-chart-bar.open {
+  background: transparent;
+  border: 2px dashed var(--stone);
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+}
+.ask-chart-bar.open::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid var(--stone);
+  border-right: 2px solid var(--stone);
+  transform: translateY(-50%) rotate(45deg);
+}
+.ask-chart-axis {
+  grid-column: 2;
+  position: relative;
+  border-top: 1px solid var(--line-strong);
+}
+.ask-chart-axis span {
+  position: absolute;
+  top: var(--space-2);
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  color: var(--text-muted);
+}
+.ask-chart-axis span.first {
+  transform: none;
+}
+.ask-chart-axis span.last {
+  transform: translateX(-100%);
+}
+/* a phone has room for the first and last year only; the gridlines keep the rest */
+@media (max-width: 599px) {
+  .ask-chart-axis span:not(.first):not(.last) {
+    display: none;
+  }
+}
+.ask-chart figcaption {
+  display: grid;
+  gap: var(--space-2);
+}
+.ask-chart-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1) var(--space-5);
+  font-size: var(--fs-14);
+  color: var(--text-muted);
+}
+@media (min-width: 1024px) {
+  .ask-chart-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- notices: a tint, an icon and the severity word ---- */
+.ask-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-left-width: 3px;
+  border-radius: var(--radius-card);
+  color: var(--text);
+}
+.ask-notice p {
+  margin: 0;
+}
+.ask-notice .icon {
+  margin-top: 3px;
+}
+.ask-notice.tone-negative {
+  background: var(--tint-negative);
+  border-left-color: var(--status-negative);
+}
+.ask-notice.tone-unknown {
+  background: var(--tint-unknown);
+  border-left-color: var(--status-unknown);
+}
+.ask-notice.tone-neutral {
+  background: var(--tint-neutral);
+  border-left-color: var(--status-neutral);
+}
+.ask-notice.tone-negative .icon,
+.ask-notice.tone-negative strong {
+  color: var(--status-negative);
+}
+.ask-notice.tone-unknown .icon,
+.ask-notice.tone-unknown strong {
+  color: var(--status-unknown);
+}
+.ask-notice.tone-neutral .icon,
+.ask-notice.tone-neutral strong {
+  color: var(--status-neutral);
+}
+
+/* ---- view the OpenUI Lang ---- */
+.ask-source-code {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-2);
+}
+.ask-source-code summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  padding-right: var(--space-2);
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--fs-14);
+  font-weight: 500;
+  color: var(--text);
+}
+.ask-source-code summary::-webkit-details-marker {
+  display: none;
+}
+.ask-source-code summary .icon {
+  transition: transform var(--dur-pop) var(--ease-out);
+}
+.ask-source-code[open] summary .icon {
+  transform: rotate(90deg);
+}
+.ask-source-meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  color: var(--text-muted);
+}
+.ask-source-code pre {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-4);
+  background: var(--bg-field);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---- empty and loading ---- */
+.ask-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
+  color: var(--text-muted);
+}
+.ask-empty .icon {
+  width: 28px;
+  height: 28px;
+  color: var(--stone);
+}
+.ask-empty p {
+  margin: 0;
+}
+.ask-empty strong {
+  color: var(--text);
+}
+.ask-skeleton {
+  display: grid;
+  gap: var(--space-4);
+}
+.sk {
+  background: var(--skeleton);
+  border-radius: var(--radius-card);
+  animation: ask-pulse 1.2s ease-in-out infinite alternate;
+}
+.sk-plate {
+  height: 168px;
+  border-radius: var(--radius-hero);
+}
+.sk-stat {
+  height: 92px;
+}
+.sk-block {
+  height: 320px;
+}
+@keyframes ask-pulse {
+  to {
+    background: var(--skeleton-shine);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation: none;
+  }
+  .ask-plate,
+  .ask-stats,
+  .ask-slot {
+    animation: none;
+  }
+}

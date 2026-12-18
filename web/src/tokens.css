@@ -1,0 +1,107 @@
+/*
+ * The grounds: design tokens. Every colour on the page and in the Ask lives here and nowhere
+ * else; components and the page use these variables only. test/tokens.test.mjs checks the
+ * contrast of every text and control pair below (WCAG 2.2 AA) and that no other file carries
+ * a raw colour.
+ *
+ * Concept: the grounds at night. Dark earth is the page (60%), carved stone is the one deep
+ * second colour (30%: the headstones and the answer's epitaph plate), and a single candle
+ * flame is the accent (10%: the primary action, focus ring and the lit dot). The site is
+ * dark only, by design: a graveyard after dark.
+ */
+:root {
+  color-scheme: dark;
+
+  /* ---- colour: the ground (60%) ---- */
+  --bg: #14120f;
+  --bg-field: #1b1814;
+  --surface: #221e19;
+  --surface-2: #2b2620;
+  --surface-hover: #2f2a23;
+  --line: #3a342c;
+  --line-strong: #84796a;
+  --text: #e6e0d5;
+  --text-muted: #aba293;
+
+  /* ---- colour: carved stone (30%) ---- */
+  --stone: #c9c2b4;
+  --stone-lit: #d8d1c4;
+  --stone-edge: #9a9284;
+  --groove: #4a4339;
+  --catch: #8c8476;
+  --on-stone: #3b352d;
+  --on-stone-muted: #50483e;
+  --earth: #231f1a;
+  --mound: #2c2721;
+
+  /* the one living thing in the grounds: the sprout on the reserved plot (illustration only) */
+  --sprout: #6b9e59;
+  --sprout-stem: #5c8a4e;
+  --sprout-leaf: #568044;
+
+  /* ---- colour: the candle (10%) ---- */
+  --accent: #e9a83b;
+  --accent-hover: #f2bc5e;
+  --on-accent: #1c1305;
+  --focus-ring: #e9a83b;
+
+  /* ---- colour: status, kept apart from the accent; always shown with an icon and a word ---- */
+  --status-negative: #ef8f7b;
+  --tint-negative: #3a221d;
+  --status-unknown: #a9b8cb;
+  --tint-unknown: #222832;
+  --status-neutral: #d3cbbd;
+  --tint-neutral: #2a2621;
+
+  --skeleton: #2b2620;
+  --skeleton-shine: #353029;
+
+  /* ---- typography: one sans, one mono for ids and years, one carved face for inscriptions ---- */
+  --font-sans: "Jost", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-carved: "Cinzel", "Trajan Pro", Georgia, serif;
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-20: 1.25rem;
+  --fs-24: 1.5rem;
+  --fs-28: 1.75rem;
+  --fs-hero: clamp(1.75rem, 3.4vw, 2.75rem);
+
+  /* ---- space, radius, size ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-hero: 16px;
+  --target: 44px;
+  --page-max: 1200px;
+  --page-pad: 16px;
+
+  /* ---- motion ---- */
+  --dur-press: 120ms;
+  --dur-pop: 180ms;
+  --dur-enter: 240ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-pad: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-press: 0ms;
+    --dur-pop: 0ms;
+    --dur-enter: 0ms;
+  }
+}

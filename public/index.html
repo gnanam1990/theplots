@@ -1,5 +1,8 @@
+<!doctype html>
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>$CRYPT — the graveyard</title>
 <meta name="description" content="A memorial for every coin that died. Not your keys, not your afterlife.">
 <link rel="canonical" href="https://thegrounds.fun/">
@@ -18,150 +21,104 @@
 <meta name="twitter:image" content="https://thegrounds.fun/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Jost:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<!-- The page's tokens and styles ship in the Ask bundle (npm run build), so the page and the Ask share one set. -->
 <link rel="stylesheet" href="/assets/ask.css">
 <script type="module" src="/assets/ask.js"></script>
-<style>
-  :root{
-    --void:#14120F; --earth:#231F1A; --mound:#2C2721;
-    --stone:#C9C2B4; --stone-lit:#D8D1C4; --groove:#4A4339;
-    --muted:#6E6659; --edge:#3A342C; --sprout:#6B9E59;
-    --display:'Cinzel',Georgia,serif; --body:'EB Garamond',Georgia,serif;
-    --mono:'IBM Plex Mono',ui-monospace,monospace;
-  }
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:var(--void);color:var(--stone);
-    font-family:var(--body);font-size:19px;line-height:1.7;
-    -webkit-font-smoothing:antialiased}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-  a{color:var(--stone)}
-  :focus-visible{outline:2px solid var(--sprout);outline-offset:3px}
 
-  .gate{min-height:92vh;display:flex;flex-direction:column;justify-content:center;
-    align-items:center;text-align:center;padding:80px 24px 0}
-  .gate h1{font-family:var(--display);font-weight:700;letter-spacing:.14em;
-    font-size:clamp(46px,11vw,104px);margin:0;color:var(--stone-lit)}
-  .gate .sub{font-family:var(--display);font-weight:500;letter-spacing:.34em;
-    font-size:clamp(11px,2.4vw,15px);color:var(--muted);margin:22px 0 0;text-transform:uppercase}
-  .gate .creed{font-size:clamp(21px,4.2vw,30px);font-style:italic;color:var(--stone);
-    margin:56px 0 0;max-width:19ch;line-height:1.45}
-  .scroll{margin-top:auto;padding:52px 0 30px;font-family:var(--mono);
-    font-size:12px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="$CRYPT, the grounds: back to the gate"><span class="candle" aria-hidden="true"></span>$CRYPT</a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#grounds">The grounds</a>
+      <a href="#ask">Ask</a>
+      <a class="optional" href="#plot-00">Plot 00</a>
+      <a class="optional" href="#bury">Bury</a>
+    </nav>
+  </div>
+</div>
 
-  .horizon{height:190px;background:linear-gradient(var(--void),var(--earth));
-    border-bottom:1px solid var(--edge)}
-
-  .field{background:var(--earth);padding:0 0 96px}
-  .field h2{font-family:var(--display);font-weight:600;letter-spacing:.2em;
-    font-size:15px;color:var(--muted);text-transform:uppercase;
-    margin:0;padding:64px 0 8px;text-align:center}
-  .count{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--muted);
-    text-align:center;margin:0 0 52px}
-
-  .plots{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(228px,1fr))}
-  .plot{background:none;border:0;padding:0;cursor:default;
-    opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
-  .plot.seen{opacity:1;transform:none}
-  .plot svg{display:block;width:100%;height:auto}
-  .plot .say{font-size:16px;font-style:italic;color:var(--muted);
-    text-align:center;margin:12px 4px 0;line-height:1.5;min-height:2.6em}
-
-  .own{background:var(--earth);border-top:1px solid var(--edge);padding:88px 0 96px;text-align:center}
-  .own .lede{font-family:var(--display);font-weight:600;letter-spacing:.2em;font-size:15px;
-    color:var(--muted);text-transform:uppercase;margin:0 0 44px}
-  .own figure{margin:0 auto;max-width:330px}
-  .own svg{display:block;width:100%;height:auto}
-  .own p{font-size:clamp(19px,3.4vw,25px);font-style:italic;max-width:26ch;
-    margin:34px auto 0;line-height:1.5}
-
-  .ca{background:var(--void);padding:66px 0;text-align:center;border-top:1px solid var(--edge)}
-  .ca span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;
-    color:var(--muted);text-transform:uppercase;margin-bottom:14px}
-  .ca code{font-family:var(--mono);font-size:clamp(11px,2.6vw,15px);color:var(--stone);
-    word-break:break-all;padding:12px 16px;border:1px solid var(--edge);display:inline-block}
-
-  .bury{background:var(--void);padding:0 0 110px;text-align:center}
-  .bury h2{font-family:var(--display);font-weight:700;letter-spacing:.1em;
-    font-size:clamp(28px,6vw,48px);color:var(--stone-lit);margin:0 0 18px}
-  .bury p{color:var(--muted);max-width:44ch;margin:0 auto 34px}
-  .form{display:flex;gap:12px;max-width:520px;margin:0 auto;flex-wrap:wrap;justify-content:center}
-  .form input{flex:1 1 240px;background:var(--earth);border:1px solid var(--edge);
-    color:var(--stone);font-family:var(--mono);font-size:14px;padding:15px 16px}
-  .form input::placeholder{color:var(--muted)}
-  .form button{background:var(--sprout);border:1px solid var(--sprout);color:#12200E;
-    font-family:var(--display);font-weight:600;letter-spacing:.14em;font-size:13px;
-    text-transform:uppercase;padding:15px 26px;cursor:pointer}
-  .form button:hover{background:var(--stone);border-color:var(--stone)}
-
-  footer{background:var(--void);border-top:1px solid var(--edge);padding:34px 0 46px;
-    text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.18em;
-    color:var(--muted);text-transform:uppercase}
-  footer a{color:var(--muted);text-decoration:none;margin:0 10px}
-  footer a:hover{color:var(--stone)}
-  footer .joke{font-family:var(--body);font-size:15px;font-style:italic;
-    letter-spacing:0;text-transform:none;color:var(--muted);margin:22px 0 0;opacity:.75}
-
-  @media (prefers-reduced-motion:reduce){
-    .plot{opacity:1;transform:none;transition:none}
-  }
-</style>
-
-<header class="gate">
-  <h1>$CRYPT</h1>
+<header class="gate" id="top">
+  <h1 class="carved-display">$CRYPT</h1>
   <p class="sub">a memorial for every coin that died</p>
   <p class="creed">Not your keys, not your afterlife.</p>
-  <p class="scroll">Walk in ↓</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="#ask">Ask how a coin died</a>
+    <a class="btn" href="#grounds">Walk the grounds</a>
+  </div>
+  <p class="scroll overline" aria-hidden="true">Walk in ↓</p>
 </header>
 
-<div class="horizon"></div>
+<div class="horizon" aria-hidden="true"></div>
 
 <main>
-  <section class="field">
+  <section class="field" id="grounds" aria-labelledby="grounds-h">
     <div class="wrap">
-      <h2>The grounds</h2>
-      <p class="count" id="count"></p>
+      <div class="section-head">
+        <div>
+          <p class="overline">Ten curated stones</p>
+          <h2 id="grounds-h" class="carved-display">The grounds</h2>
+        </div>
+        <p class="overline count"><span class="candle" aria-hidden="true"></span><span id="count"></span></p>
+      </div>
       <div class="plots" id="plots"></div>
     </div>
   </section>
 
-  <section class="ask" aria-labelledby="ask-h">
+  <section class="ask" id="ask" aria-labelledby="ask-h">
     <div class="wrap">
-      <h2 id="ask-h">How did this coin die?</h2>
-      <p class="lede">Ask the grounds. Every answer is read off the stones above: no prices, no forecasts, no names.</p>
+      <div class="section-head">
+        <div>
+          <p class="overline">Ask the grounds · answered as an OpenUI screen</p>
+          <h2 id="ask-h" class="carved-display">How did this coin die?</h2>
+          <p class="lede">Every answer is read off the stones above: their names, dates and epitaphs. No prices, no forecasts, no names of people.</p>
+        </div>
+      </div>
       <div id="ask-root"><noscript>The Ask needs JavaScript. The stones above are all it knows.</noscript></div>
     </div>
   </section>
 
-  <section class="own">
-    <div class="wrap">
-      <p class="lede">Plot 00 — reserved</p>
+  <section class="own" id="plot-00" aria-labelledby="own-h">
+    <div class="wrap own-grid">
       <figure id="ownstone"></figure>
-      <p>This one dies too. When it does, I carve the date myself and post it here.</p>
+      <div>
+        <p class="overline">Plot 00 — reserved</p>
+        <h2 id="own-h" class="carved-display">This one dies too</h2>
+        <p class="words">When it does, I carve the date myself and post it here.</p>
+        <div class="ca">
+          <p class="overline" id="ca-label">Contract address</p>
+          <div class="ca-plate">
+            <code id="ca">EjEoeLyjx3PAFND85nUfdWeEE9a9jYuAXLYhxBfmpump</code>
+            <button type="button" class="ca-copy" id="ca-copy" aria-label="Copy the contract address">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              <span id="ca-copy-word">Copy</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="ca">
-    <span>Contract address</span>
-    <code id="ca">EjEoeLyjx3PAFND85nUfdWeEE9a9jYuAXLYhxBfmpump</code>
-  </section>
-
-  <section class="bury">
+  <section class="bury" id="bury" aria-labelledby="bury-h">
     <div class="wrap">
-      <h2>Bury your worst</h2>
-      <p>Every holder gets a plot. Name the coin that took your money and it gets carved into the grounds.</p>
-      <div class="form">
-        <input id="tick" maxlength="14" placeholder="TICKER" aria-label="Ticker of the coin that died">
-        <button id="send">Request a headstone</button>
+      <p class="overline">Every holder gets a plot</p>
+      <h2 id="bury-h" class="carved-display">Bury your worst</h2>
+      <p>Name the coin that took your money and it gets carved into the grounds.</p>
+      <div class="bury-form">
+        <label class="sr-only" for="tick">Ticker of the coin that died</label>
+        <input id="tick" class="field-input" maxlength="14" placeholder="TICKER" autocomplete="off">
+        <button id="send" class="btn btn-primary" type="button">Request a headstone</button>
       </div>
     </div>
   </section>
 </main>
 
 <footer>
-  <a href="https://x.com/">X</a>
-  <a href="https://pump.fun/">pump.fun</a>
-  <a href="https://dexscreener.com/">DexScreener</a>
+  <nav aria-label="Elsewhere">
+    <a href="https://x.com/">X</a>
+    <a href="https://pump.fun/">pump.fun</a>
+    <a href="https://dexscreener.com/">DexScreener</a>
+  </nav>
   <p class="joke">thegrounds.fun — the name is the joke.</p>
 </footer>
 
@@ -179,35 +136,32 @@ const GRAVES = [
   ["SATOSHI",     "2009 —",      "Still waiting."]
 ];
 
-const C = {stone:"#C9C2B4",lit:"#D8D1C4",groove:"#4A4339",catch:"#8C8476",
-           edge:"#9A9284",earth:"#231F1A",mound:"#2C2721",sprout:"#6B9E59",
-           stem:"#5C8A4E",leaf:"#568044"};
-
+// Colours come from the tokens (classes styled in web/src/site.css), not from this script.
 function carve(cx,y,txt,size,weight,ls){
   const d = Math.max(2,size*0.035);
   const f = "'Cinzel',Georgia,serif";
   return `<text x="${cx}" y="${y+d}" text-anchor="middle" font-family="${f}" font-size="${size}"
-    font-weight="${weight}" letter-spacing="${ls}" fill="${C.catch}">${txt}</text>
+    font-weight="${weight}" letter-spacing="${ls}" class="hs-catch">${txt}</text>
     <text x="${cx}" y="${y}" text-anchor="middle" font-family="${f}" font-size="${size}"
-    font-weight="${weight}" letter-spacing="${ls}" fill="${C.groove}">${txt}</text>`;
+    font-weight="${weight}" letter-spacing="${ls}" class="hs-groove">${txt}</text>`;
 }
 
 function headstone(ticker,dates,withSprout){
   const cx=300,base=472,hw=190,top=120,sh=top+hw,ihw=hw-28,ish=sh+11;
-  const fs = ticker.length<=8 ? 62 : 44;
+  // Eight letters at 62 run past the stone's face (SAFEMOON, QUADRIGA), so they carve smaller.
+  const fs = ticker.length<=7 ? 62 : 44;
   return `<svg viewBox="0 0 600 520" role="img" aria-label="${ticker}, ${dates}">
-    <rect x="0" y="470" width="600" height="50" fill="${C.earth}"/>
-    <ellipse cx="300" cy="474" rx="200" ry="15" fill="${C.mound}"/>
-    <path d="M${cx-hw} ${base} L${cx-hw} ${sh} A${hw} ${hw} 0 0 1 ${cx+hw} ${sh} L${cx+hw} ${base} Z" fill="${C.stone}"/>
-    <path d="M${cx-hw} ${base} L${cx-hw} ${sh} A${hw} ${hw} 0 0 1 ${cx} ${top} L${cx} ${base} Z" fill="${C.lit}"/>
-    <path d="M${cx-ihw} ${base} L${cx-ihw} ${ish} A${ihw} ${ihw} 0 0 1 ${cx+ihw} ${ish} L${cx+ihw} ${base}"
-      fill="none" stroke="${C.edge}" stroke-width="2.2" opacity="0.7"/>
+    <rect x="0" y="470" width="600" height="50" class="hs-ground"/>
+    <ellipse cx="300" cy="474" rx="200" ry="15" class="hs-mound"/>
+    <path d="M${cx-hw} ${base} L${cx-hw} ${sh} A${hw} ${hw} 0 0 1 ${cx+hw} ${sh} L${cx+hw} ${base} Z" class="hs-face"/>
+    <path d="M${cx-hw} ${base} L${cx-hw} ${sh} A${hw} ${hw} 0 0 1 ${cx} ${top} L${cx} ${base} Z" class="hs-lit"/>
+    <path d="M${cx-ihw} ${base} L${cx-ihw} ${ish} A${ihw} ${ihw} 0 0 1 ${cx+ihw} ${ish} L${cx+ihw} ${base}" class="hs-edge"/>
     ${carve(cx,286,ticker,fs,600,fs*0.05)}
     ${carve(cx,352,dates,26,500,3)}
     ${withSprout?`<g transform="translate(452 472) scale(0.85)">
-      <path d="M0 0 C0 -34 10 -48 7 -66" fill="none" stroke="${C.stem}" stroke-width="5" stroke-linecap="round"/>
-      <path d="M7 -44 C22 -49 32 -64 29 -76 C14 -73 4 -58 7 -44 Z" fill="${C.sprout}"/>
-      <path d="M3 -26 C-12 -30 -20 -43 -17 -54 C-3 -50 5 -37 3 -26 Z" fill="${C.leaf}"/></g>`:""}
+      <path d="M0 0 C0 -34 10 -48 7 -66" class="hs-stem"/>
+      <path d="M7 -44 C22 -49 32 -64 29 -76 C14 -73 4 -58 7 -44 Z" class="hs-sprout"/>
+      <path d="M3 -26 C-12 -30 -20 -43 -17 -54 C-3 -50 5 -37 3 -26 Z" class="hs-leaf"/></g>`:""}
   </svg>`;
 }
 
@@ -215,12 +169,13 @@ function headstone(ticker,dates,withSprout){
 function slug(t){ return t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
 
 const plots = document.getElementById("plots");
-GRAVES.forEach(([t,d,say])=>{
+GRAVES.forEach(([t,d,say],i)=>{
   const el = document.createElement("figure");
   el.className = "plot";
   el.id = "plot-" + slug(t);
   el.tabIndex = -1;
-  el.innerHTML = headstone(t,d,false) + `<figcaption class="say">${say}</figcaption>`;
+  const no = String(i+1).padStart(2,"0");
+  el.innerHTML = `<p class="overline no">Plot ${no}</p>` + headstone(t,d,false) + `<figcaption class="say">${say}</figcaption>`;
   plots.appendChild(el);
 });
 document.getElementById("count").textContent = GRAVES.length + " plots occupied";
@@ -239,4 +194,17 @@ function bury(){
 }
 document.getElementById("send").addEventListener("click", bury);
 document.getElementById("tick").addEventListener("keydown", e=>{ if(e.key==="Enter") bury(); });
+
+// Copies the contract address; the button's word says whether it worked.
+document.getElementById("ca-copy").addEventListener("click", async ()=>{
+  const word = document.getElementById("ca-copy-word");
+  try {
+    await navigator.clipboard.writeText(document.getElementById("ca").textContent.trim());
+    word.textContent = "Copied";
+  } catch {
+    word.textContent = "Select it";
+  }
+  setTimeout(()=>{ word.textContent = "Copy"; }, 2000);
+});
 </script>
+</html>

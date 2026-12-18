@@ -1,14 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openGrounds } from "./support";
 
 async function ask(page: Page, question: string) {
   await page.getByRole("textbox", { name: "Ask the grounds a question" }).fill(question);
   await page.getByRole("button", { name: "Ask", exact: true }).click();
 }
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, testInfo) => {
   // The page must not load OpenUI devtools or any other script from a CDN.
-  await page.route(/cdn|unpkg|jsdelivr/, (route) => route.abort());
-  await page.goto("/");
+  await openGrounds(page, testInfo);
 });
 
 test("How did LUNA die? builds a tombstone and an obituary from the curated stone", async ({ page }) => {
