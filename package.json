@@ -1,14 +1,33 @@
 {
   "name": "theplots",
   "version": "1.0.0",
-  "description": "theplots.fun \u2014 a memorial for every coin that died",
+  "description": "theplots.fun — a memorial for every coin that died",
   "private": true,
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "./smoke.sh"
+    "build": "vite build --config web/vite.config.mts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"test/*.test.mjs\" && ./smoke.sh",
+    "test:e2e": "playwright test -c web/playwright.config.ts"
   },
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "@openuidev/lang-core": "1.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@openuidev/react-lang": "1.3.0",
+    "@playwright/test": "1.65.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
   }
 }

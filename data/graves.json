@@ -1,0 +1,12 @@
+[
+  { "id": "mt-gox", "ticker": "MT. GOX", "dates": "2010 — 2014", "epitaph": "850,000 coins. Gone." },
+  { "id": "bitconnect", "ticker": "BITCONNECT", "dates": "2016 — 2018", "epitaph": "The scream still echoes." },
+  { "id": "squid", "ticker": "SQUID", "dates": "2021 — 2021", "epitaph": "You could buy. That was all." },
+  { "id": "safemoon", "ticker": "SAFEMOON", "dates": "2021 — 2023", "epitaph": "To the moon." },
+  { "id": "luna", "ticker": "LUNA", "dates": "2019 — 2022", "epitaph": "It was supposed to be stable." },
+  { "id": "celsius", "ticker": "CELSIUS", "dates": "2017 — 2022", "epitaph": "Unbank yourself." },
+  { "id": "ftt", "ticker": "FTT", "dates": "2019 — 2022", "epitaph": "The books were fiction." },
+  { "id": "quadriga", "ticker": "QUADRIGA", "dates": "2013 — 2019", "epitaph": "The keys died with him." },
+  { "id": "the-drive", "ticker": "THE DRIVE", "dates": "2013 —", "epitaph": "Still in the landfill." },
+  { "id": "satoshi", "ticker": "SATOSHI", "dates": "2009 —", "epitaph": "Still waiting." }
+]

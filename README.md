@@ -2,20 +2,103 @@
 
 The grounds. A memorial for every coin that died.
 
-Single static page, one zero-dependency Node server. No build step, no framework,
-no `npm install` — Railway just runs `node server.js`.
+One hand-written page and a small Node server. The page itself has no framework.
+Since the Ask section (below) the repo has one build step: `npm run build` bundles
+the Ask island into `public/assets/`, and the server needs `npm install` for two
+packages (`@openuidev/lang-core`, `zod`).
 
 ```
 theplots/
 ├── public/
 │   ├── index.html      the whole site
+│   ├── assets/         the built Ask island (npm run build; not in git)
 │   ├── og.png          link preview / X card
 │   ├── icon.png        favicon
 │   └── graves/         headstone PNG + SVG for posting
-├── server.js           static server, stdlib only
+├── data/graves.json    the curated stones, word for word as the page carves them
+├── ask/                the Ask: query tools, OpenUI spec, validator, live model
+├── web/                the React island that renders the Ask with OpenUI
+├── test/               node:test unit and server tests
+├── server.js           static server plus POST /ask
 ├── package.json
 └── railway.json
 ```
+
+---
+
+## Ask the grounds (OpenUI)
+
+"How did this coin die?" A visitor asks a question and gets a screen built for it, not a chat reply.
+
+**What OpenUI does here**
+
+- `ask/spec.mjs` defines five components with `@openuidev/lang-core` and `zod/v4`:
+  `Grounds` (the root), `Tombstone`, `Obituary`, `PlotsIndex` and `Notice`, plus one action,
+  `ShowStone`, that only scrolls to a stone already on the page.
+- The server builds its system prompt from that library (`library.prompt()`), and the
+  browser renders the program with `<Renderer>` from `@openuidev/react-lang`.
+- Different questions give different screens:
+  - "How did LUNA die?" gives a tombstone and an obituary.
+  - "Show me the graves from 2022" gives an index of three stones.
+  - "What was FTT's last post?" gives a notice that only the stone survives.
+  - "Bury $FOO" gives a notice that it is not buried yet.
+- Code decides what a question may show (`ask/program.mjs`, `planAnswer`). In live mode the
+  model only chooses blocks, their order, and one of the heading keys the question offers.
+  It never writes text: every heading and notice is a host phrase.
+  Components carry grave ids, and the page draws every name, date, epitaph and number from
+  `data/graves.json`. The lifespan ("Lived about 3 years") is worked out in code.
+
+**Run it**
+
+```
+npm install
+npm run build        # bundles the Ask island into public/assets/
+npm start            # http://localhost:3000, replay mode, no key needed
+```
+
+Replay is the default: code builds each screen and the badge says so. For live mode, set
+`GENERATION_MODE=live`, `THESYS_API_KEY` and `MODEL_NAME` (optionally `MODEL_BASE_URL`,
+default `https://api.thesys.dev/v1`, https only). Live mode is paid inference; replay is free.
+
+Checks: `npm run typecheck`, `npm test` (unit, server and smoke), `npm run test:e2e`
+(Playwright, replay mode).
+
+**Guardrails**
+
+- Every model program is parsed with `createParser` and checked by `validateProgram`.
+  Only known components, only the grave ids the question allows, only `ShowStone` on its own
+  grave, every grave in an index in order, the required notice, and at most 12,000
+  characters, 40 nodes and depth 6. No state, queries or mutations.
+- The model writes no free text. The `Grounds` title is an enum of host phrase keys, and the
+  validator accepts only the keys this question offered. So no person, living project, figure
+  or forecast can reach the page through generated text.
+- Questions that name a person or a living project, or ask about prices, predictions or
+  trading, get a fixed notice. The check folds Unicode (NFKC), strips zero-width characters
+  and folds Cyrillic and Greek lookalike letters first.
+- Anything refused, or a provider error, falls back to the code-built screen, labelled
+  "Replay" with the reason.
+- The question reaches the model only inside `<untrusted>` tags. Generated UI cannot move
+  money, post, sign or write anything.
+- `POST /ask` caps the body at 2 KB and the question at 500 characters and rate-limits each
+  client to 20 questions a minute. Live mode allows at most 4 calls at once and 60 a minute
+  in total; past that, answers come from replay. On Railway set `TRUST_PROXY=1` so the
+  limit keys on the address the edge appends to `X-Forwarded-For`. Without it the header is
+  ignored, so a client cannot choose its own bucket.
+
+**Limits (honest)**
+
+- The Ask knows only the ten curated stones: names, dates and epitaphs. There is no price
+  history, chart or last post on file, so those questions get a notice instead of a
+  `CollapseChart` or `LastPost`.
+- The SATOSHI stone names a person, so the Ask leaves it out (nine stones are askable).
+- Person and living-project checks are deny lists. They catch the names this site is likely
+  to meet, not every name.
+- Questions are matched with keywords, in English.
+- The server sends the finished program, and the browser plays it in statement by statement.
+  Tokens are not streamed from the model.
+- Live mode has only been tested against a fake provider, never against the real Thesys API.
+- Railway now needs `npm install` and `npm run build`. Nixpacks runs both when it sees the
+  `build` script.
 
 ---
 
@@ -41,7 +124,8 @@ One line in the `GRAVES` array near the bottom of `public/index.html`:
 ["TICKER", "2021 — 2024", "One line of epitaph."],
 ```
 
-The headstone is drawn from that — no image needed for the site. For posting on X,
+Add the same row to `data/graves.json` so the Ask knows it (a test fails if the two
+differ). The headstone is drawn from that — no image needed for the site. For posting on X,
 cut a matching PNG by editing the text in `public/graves/grave-template.svg`.
 
 Epitaph rules: dry, factual, short. Never carve a living project. Never name a
