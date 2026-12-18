@@ -2,7 +2,7 @@
 import { createParser } from "@openuidev/lang-core";
 import { findGraves, gravesDiedIn, plain } from "./graves.mjs";
 import { bannedReason } from "./guard.mjs";
-import { ACTIONS, COMPONENT_NAMES, gravesSpec } from "./spec.mjs";
+import { ACTIONS, COMPONENT_NAMES, gravesSpec, NOTICE_KINDS, TITLE_KEYS } from "./spec.mjs";
 
 /**
  * @typedef {import("./graves.mjs").Grounds} Grounds
@@ -321,19 +321,38 @@ const TOKEN = /"(?:[^"\\\n]|\\.)*"|[A-Za-z_$][\w$]*|\s+|[=()[\],@]|./g;
 const WORDS = new Set([...COMPONENT_NAMES, ...ACTIONS.map((entry) => entry.name)]);
 
 /**
- * The first token outside the host's vocabulary, or null. The browser shows the program source
- * verbatim, so outside string literals every word must be a component, the action or a host
- * statement name: no comments and no free text. The checker refuses any string the request
- * does not offer (grave ids, title keys and notice kinds), so strings are left to it.
+ * Why the program source steps outside the host's vocabulary, or null. The browser shows the
+ * source verbatim, so every word must be a component, the action or a host statement name,
+ * and every string a grave id, title key or notice kind the request offers. The parser drops
+ * a second statement on one line without a word, so the source must hold one per line.
  * @param {string} program
+ * @param {AskContext} context
+ * @param {number} statements how many lines start a statement
  */
-function foreignToken(program) {
+function foreignToken(program, context, statements) {
+  /** @type {ReadonlySet<unknown>} */
+  const offered = new Set([...context.graveIds, ...TITLE_KEYS, ...NOTICE_KINDS]);
+  let assignments = 0;
   for (const [token] of program.matchAll(TOKEN)) {
-    if (token.startsWith('"') || /^\s+$/.test(token) || /^[=()[\],@]$/.test(token)) continue;
+    if (token === "=") assignments += 1;
+    if (/^\s+$/.test(token) || /^[=()[\],@]$/.test(token)) continue;
+    if (token.startsWith('"')) {
+      if (!offered.has(readString(token))) return "a string the request does not offer";
+      continue;
+    }
     if (WORDS.has(token) || STATEMENT_NAME.test(token)) continue;
-    return JSON.stringify(token.slice(0, 24));
+    return `the word ${JSON.stringify(token.slice(0, 24))}`;
   }
-  return null;
+  return assignments === statements ? null : "one statement per line is allowed";
+}
+
+/** A string literal's value, or undefined when it cannot be read. @param {string} token */
+function readString(token) {
+  try {
+    return JSON.parse(token);
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -357,8 +376,8 @@ export function validateProgram(program, context) {
   }
   /** @type {string[]} */
   const errors = [];
-  const outside = foreignToken(program);
-  if (outside !== null) errors.push(`program source uses a word outside the host's vocabulary: ${outside}`);
+  const outside = foreignToken(program, context, names.length);
+  if (outside !== null) errors.push(`program source steps outside the host's vocabulary: ${outside}`);
   if (parsed.meta.incomplete) errors.push("program is incomplete");
   errors.push(...parsed.meta.errors.map((error) => `parse: ${error.code}${error.path ? ` at ${error.path}` : ""}`));
   if (parsed.meta.unresolved.length > 0) errors.push("program has unresolved references");

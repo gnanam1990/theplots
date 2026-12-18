@@ -29,7 +29,8 @@ const ADVICE = [
   "prices", "target", "forecast", "predict", "predicting", "prediction", "moon", "pump", "dump",
   "rebound", "recover", "recovery", "comeback", "come back", "bottom", "dip", "ape", "nfa", "dyor",
   "financial advice", "profit", "profits", "returns", "bullish", "bearish", "undervalued", "rally",
-  "trade", "trading", "worth", "go up", "go down",
+  "trade", "trading", "worth", "go up", "go down", "market cap", "marketcap", "mcap", "ath",
+  "all time high", "volume",
 ];
 
 /** Cyrillic and Greek letters that look like Latin ones, folded so "Bitcоin" reads as "bitcoin". */

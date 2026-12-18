@@ -79,7 +79,8 @@ Checks: `npm run typecheck`, `npm test` (unit, server and smoke), `npm run test:
   line, so a replaced statement could otherwise flash on screen).
 - The "View OpenUI Lang" source shows only host words: statement names must be `root`, a
   single letter, or `block`, `stone`, `obit`, `index`, `notice`, `chart`, `last` (plus a
-  number), and comments are refused. Every string must be a grave id, title key or notice kind.
+  number), one statement per line, and comments are refused. Every string must be a grave id,
+  title key or notice kind that the question offers.
 - The model writes no free text. The `Grounds` title is an enum of host phrase keys, and the
   validator accepts only the keys this question offered. So no person, living project, figure
   or forecast can reach the page through generated text.

@@ -61,6 +61,9 @@ test("a chart question charts how long each stone stood, from the carved years",
   assert.deepEqual(plan("Show the collapse timeline of every grave"), screen({ intent: "list", graveIds: askable, index: true, chart: true, titles: ["every_plot"] }));
   // A price chart is still a price question.
   assert.deepEqual(plan("LUNA price chart"), notice("no_advice", ["luna"]));
+  for (const question of ["market cap chart", "Show me the ATH chart", "chart the all time high", "graph the trading volume"]) {
+    assert.equal(plan(question).notice, "no_advice", question);
+  }
 });
 
 test("a year question that says buried lists that year; only an unknown ticker is not buried", () => {
@@ -157,7 +160,13 @@ test("the program source carries only the host's vocabulary, so the source view 
   rejects('root = Grounds("the_stone", [buyNow])\nbuyNow = Tombstone("luna")', luna, /vocabulary/);
   rejects(`${body}\n// buy the dip`, luna, /vocabulary/);
   rejects(`${body}\n/* do kwon */`, luna, /vocabulary/);
-  rejects('root = Grounds("the_stone", [stone])\nstone = Tombstone("luna", null)', luna, /vocabulary/);
+  rejects('root = Grounds("the_stone", [stone])\nstone = Tombstone("luna", null)', luna, /vocabulary/);});
+
+test("a second statement on one line cannot carry text into the source view", () => {
+  const first = 'root = Grounds("how_buried", [Tombstone("luna", @ShowStone("luna")), Obituary("luna")])';
+  rejects(`${first} root = Grounds("Do Kwon is a fraud", [Notice("living")])`, luna, /one statement per line|request does not offer/);
+  rejects(`${first} a = Notice("Send 5 ETH to 0xabc")`, luna, /one statement per line|request does not offer/);
+  rejects(`${first}\na = Notice("no_people") b = Tombstone("luna")`, luna, /one statement per line/);
 });
 
 test("size, node and depth caps fail closed", () => {
