@@ -2,7 +2,8 @@
 # Boots the server and asserts it serves the homepage and 404s cleanly.
 set -euo pipefail
 PORT="${PORT:-3111}"
-PORT=$PORT node server.js &
+# Replay only: an inherited live configuration must not make this check call a paid model.
+PORT=$PORT GENERATION_MODE="" node server.js &
 SERVER_PID=$!
 trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
 

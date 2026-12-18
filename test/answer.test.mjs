@@ -79,3 +79,48 @@ test("the live model refuses error statuses and oversized replies", async () => 
   const big = createLiveModel({ baseUrl: "https://x.test", model: "m", apiKey: "k", timeoutMs: 1000, fetchImpl: async () => new Response("x".repeat(200_000), { status: 200 }) });
   await assert.rejects(big("s", "u"), /too large/);
 });
+
+/** A reply with no content-length that keeps sending chunks until it is cancelled. */
+function endlessReply() {
+  const stats = { pulled: 0, cancelled: false };
+  const stream = new ReadableStream({
+    pull(controller) {
+      stats.pulled += 1;
+      if (stats.pulled > 1000) return controller.close();
+      controller.enqueue(new TextEncoder().encode("x".repeat(1024)));
+    },
+    cancel() {
+      stats.cancelled = true;
+    },
+  });
+  return { stats, response: new Response(stream, { status: 200 }) };
+}
+
+test("a streamed reply with no length is cut off at the size limit, not read whole", async () => {
+  const { stats, response } = endlessReply();
+  const live = createLiveModel({ baseUrl: "https://x.test", model: "m", apiKey: "k", timeoutMs: 1000, fetchImpl: async () => response });
+  await assert.rejects(live("s", "u"), /too large/);
+  assert.ok(stats.cancelled, "the body is cancelled");
+  assert.ok(stats.pulled < 200, `read ${stats.pulled} chunks`);
+});
+
+test("an error status cancels the reply body instead of leaving it open", async () => {
+  const { stats } = endlessReply();
+  const stream = new ReadableStream({ cancel: () => void (stats.cancelled = true) });
+  const live = createLiveModel({ baseUrl: "https://x.test", model: "m", apiKey: "k", timeoutMs: 1000, fetchImpl: async () => new Response(stream, { status: 502 }) });
+  await assert.rejects(live("s", "u"), /status 502/);
+  assert.ok(stats.cancelled);
+});
+
+test("the model sees the chart and last-words flags for its screen", async () => {
+  let seen;
+  await answerQuestion("What was FTT's last post?", {
+    grounds,
+    live: async (_system, user) => {
+      seen = JSON.parse(user);
+      return "root = x";
+    },
+  });
+  assert.deepEqual({ chart: seen.chart, lastPost: seen.lastPost, graveIds: seen.graveIds }, { chart: false, lastPost: true, graveIds: ["ftt"] });
+  assert.deepEqual(Object.keys(seen.facts.ftt).sort(), ["dates", "epitaph", "open", "ticker"]);
+});

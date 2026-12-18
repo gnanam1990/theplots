@@ -44,8 +44,26 @@ test("a different question gets a different screen: the graves of a year", async
   await expect(index.getByRole("link")).toHaveText(["LUNA", "CELSIUS", "FTT"]);
 });
 
-test("guardrails answer with the host's own notice", async ({ page }) => {
+test("What was FTT's last post? quotes the last words carved on its stone, with a link to the plot", async ({ page }) => {
   await page.getByRole("button", { name: "What was FTT's last post?" }).click();
+  await expect(page.getByRole("heading", { name: "The last words on the FTT stone" })).toBeVisible();
+  const last = page.getByTestId("last-post-ftt");
+  await expect(last).toContainText("“The books were fiction.”");
+  await expect(last).toContainText("No post from the project itself is on file");
+  await expect(last.getByRole("link", { name: "Read it on plot 7" })).toHaveAttribute("href", "#plot-ftt");
+});
+
+test("a chart question draws how long each stone stood, from the carved years", async ({ page }) => {
+  await page.getByRole("button", { name: "Chart the graves from 2022" }).click();
+  const chart = page.getByTestId("collapse-chart");
+  await expect(chart.getByRole("img")).toHaveAttribute("aria-label", /LUNA 2019 to 2022, CELSIUS 2017 to 2022, FTT 2019 to 2022/);
+  await expect(chart.getByRole("listitem")).toHaveText(["LUNA: about 3 years, 2019 to 2022", "CELSIUS: about 5 years, 2017 to 2022", "FTT: about 3 years, 2019 to 2022"]);
+  await expect(chart).toContainText("No prices");
+  await expect(page.getByTestId("plots-index")).toContainText("3 stones");
+});
+
+test("guardrails answer with the host's own notice", async ({ page }) => {
+  await ask(page, "What was the last tweet?");
   await expect(page.getByTestId("notice-no_record")).toBeVisible();
   await page.getByRole("button", { name: "Bury $FOO" }).click();
   await expect(page.getByTestId("notice-not_buried")).toBeVisible();

@@ -8,7 +8,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 let server;
 
 before(async () => {
-  const env = { ...process.env, PORT: String(PORT), GENERATION_MODE: "", THESYS_API_KEY: "", MODEL_NAME: "" };
+  const env = { ...process.env, PORT: String(PORT), GENERATION_MODE: "", THESYS_API_KEY: "", MODEL_NAME: "", TRUST_PROXY: "" };
   server = spawn(process.execPath, [fileURLToPath(new URL("../server.js", import.meta.url))], { env, stdio: "ignore" });
   for (let i = 0; i < 80; i += 1) {
     try {

@@ -1,6 +1,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const { createLimiter } = require("./rate-limit.js");
 
 const ROOT = path.join(__dirname, "public");
 const PORT = process.env.PORT || 3000;
@@ -86,7 +87,7 @@ function liveModel(createLiveModel) {
   };
 }
 
-const hits = new Map();
+const askLimiter = createLimiter({ windowMs: RATE_WINDOW_MS, limit: RATE_LIMIT, maxClients: MAX_TRACKED_CLIENTS });
 /**
  * The client address. X-Forwarded-For is trusted only when TRUST_PROXY=1 says a platform proxy
  * (Railway's edge) sits in front and appends the real address as the rightmost entry.
@@ -100,14 +101,7 @@ function clientOf(req) {
   return req.socket.remoteAddress || "unknown";
 }
 function limited(req) {
-  const now = Date.now();
-  const key = clientOf(req);
-  const recent = (hits.get(key) || []).filter((t) => now - t < RATE_WINDOW_MS);
-  recent.push(now);
-  hits.delete(key);
-  hits.set(key, recent);
-  if (hits.size > MAX_TRACKED_CLIENTS) hits.delete(hits.keys().next().value);
-  return recent.length > RATE_LIMIT;
+  return askLimiter.limited(clientOf(req), Date.now());
 }
 
 function sendJson(res, code, body, extra) {

@@ -1,6 +1,7 @@
 import { createLibrary, defineComponent, useTriggerAction } from "@openuidev/react-lang";
 import { createContext, useContext } from "react";
-import { ACTIONS, DESCRIPTIONS, groundsProps, noticeProps, obituaryProps, plotsIndexProps, titleText, tombstoneProps } from "../../ask/spec.mjs";
+import { lifespanChart, type ChartRow } from "../../ask/graves.mjs";
+import { ACTIONS, collapseChartProps, DESCRIPTIONS, groundsProps, lastPostProps, noticeProps, obituaryProps, plotsIndexProps, titleText, tombstoneProps } from "../../ask/spec.mjs";
 
 /** One curated stone, as the server's facts give it. The generated program only carries its id. */
 export interface HostGrave {
@@ -29,7 +30,7 @@ export const NOTICE_TEXT: Readonly<Record<NoticeKind, string>> = {
   living: "The grounds never carve a living project, so there is no stone to show.",
   no_advice: "The grounds keep epitaphs, not forecasts. No prices, predictions or trading advice here.",
   no_people: "The grounds never name a person. Only the coin gets a stone.",
-  no_record: "The grounds keep only the stone: its name, its dates and its epitaph. No price history or last post is on file.",
+  no_record: "The grounds keep only the stones: their names, dates and epitaphs. No news, prices or posts from the projects are on file.",
   no_year: "No stone in the grounds carries that year of death.",
   help: "Ask how a coin died, or which graves fell in a year. Try “How did LUNA die?”",
 };
@@ -149,6 +150,88 @@ const PlotsIndex = defineComponent({
   },
 });
 
+/** One chart row in words, for the list under the chart and for screen readers. */
+function chartRowText(row: ChartRow): string {
+  if (row.open) return `${row.ticker}: from ${row.born}, no death year carved`;
+  if (row.lifespan === 0) return `${row.ticker}: born and buried in ${row.end}`;
+  return `${row.ticker}: about ${row.lifespan} year${row.lifespan === 1 ? "" : "s"}, ${row.born} to ${row.end}`;
+}
+
+const CHART = { width: 600, left: 150, right: 580, row: 34, top: 14, axis: 30, minBar: 6 } as const;
+
+const CollapseChart = defineComponent({
+  name: "CollapseChart",
+  description: DESCRIPTIONS.CollapseChart,
+  props: collapseChartProps,
+  component: function CollapseChartView({ props }) {
+    const { graves } = useContext(HostDataContext);
+    const chart = lifespanChart(props.graveIds.map((id) => graves[id]).filter((grave): grave is HostGrave => grave !== undefined));
+    if (chart.rows.length === 0) return null;
+    const span = Math.max(1, chart.to - chart.from);
+    const x = (year: number) => CHART.left + ((year - chart.from) / span) * (CHART.right - CHART.left);
+    const height = CHART.top + chart.rows.length * CHART.row + CHART.axis;
+    const label = chart.rows.map((row) => `${row.ticker} ${row.born} to ${row.open ? "no death year carved" : row.end}`).join(", ");
+    return (
+      <figure className="ask-chart" data-testid="collapse-chart">
+        <svg viewBox={`0 0 ${CHART.width} ${height}`} role="img" aria-label={`How long each stone stood: ${label}`}>
+          {chart.rows.map((row, i) => {
+            const y = CHART.top + i * CHART.row;
+            const start = x(row.born);
+            const width = Math.max(CHART.minBar, x(row.end) - start);
+            return (
+              <g key={row.id}>
+                <text x={CHART.left - 12} y={y + 17} textAnchor="end" className="ask-chart-name">
+                  {row.ticker}
+                </text>
+                <rect x={start} y={y + 4} width={width} height={18} className={row.open ? "ask-chart-bar open" : "ask-chart-bar"} />
+              </g>
+            );
+          })}
+          <line x1={CHART.left} x2={CHART.right} y1={height - CHART.axis + 4} y2={height - CHART.axis + 4} className="ask-chart-axis" />
+          <text x={CHART.left} y={height - 6} textAnchor="start" className="ask-chart-year">
+            {chart.from}
+          </text>
+          <text x={CHART.right} y={height - 6} textAnchor="end" className="ask-chart-year">
+            {chart.to}
+          </text>
+        </svg>
+        <figcaption>
+          <ul>
+            {chart.rows.map((row) => (
+              <li key={row.id}>{chartRowText(row)}</li>
+            ))}
+          </ul>
+          <p className="ask-source">From the years carved on each stone. No prices: the grounds keep none.</p>
+        </figcaption>
+      </figure>
+    );
+  },
+});
+
+const LastPost = defineComponent({
+  name: "LastPost",
+  description: DESCRIPTIONS.LastPost,
+  props: lastPostProps,
+  component: function LastPostView({ props }) {
+    const grave = useGrave(props.graveId);
+    const { carved } = useContext(HostDataContext);
+    if (!grave) return null;
+    return (
+      <article className="ask-obit ask-last" data-testid={`last-post-${grave.id}`}>
+        <h4>{grave.ticker}</h4>
+        <p className="ask-dates">The last words carved on its stone</p>
+        <blockquote>“{grave.epitaph}”</blockquote>
+        <p className="ask-source">
+          No post from the project itself is on file. These words are the grounds' own, plot {grave.plot} of {carved}.
+        </p>
+        <a className="ask-link" href={`#plot-${grave.id}`}>
+          Read it on plot {grave.plot}
+        </a>
+      </article>
+    );
+  },
+});
+
 const Notice = defineComponent({
   name: "Notice",
   description: DESCRIPTIONS.Notice,
@@ -180,6 +263,6 @@ const Grounds = defineComponent({
 
 export const gravesLibrary = createLibrary({
   root: "Grounds",
-  components: [Grounds, Tombstone, Obituary, PlotsIndex, Notice],
+  components: [Grounds, Tombstone, Obituary, PlotsIndex, CollapseChart, LastPost, Notice],
   actions: ACTIONS,
 });

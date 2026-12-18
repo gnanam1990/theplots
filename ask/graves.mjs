@@ -72,3 +72,30 @@ export function findGraves(question, graves) {
 export function gravesDiedIn(graves, year) {
   return graves.filter((grave) => grave.died === year);
 }
+
+/**
+ * @typedef {{ id: string, ticker: string, born: number, end: number, open: boolean, lifespan: number | null }} ChartRow
+ * @typedef {{ from: number, to: number, rows: ChartRow[] }} LifespanChart
+ */
+
+/**
+ * The facts behind a CollapseChart: how long each stone stood, from its carved years only.
+ * The grounds hold no prices, so this charts lifespans, not markets. A stone with no death
+ * year runs to the last year carved on the chart and is marked open.
+ * @param {readonly Pick<Grave, "id" | "ticker" | "born" | "died" | "lifespan">[]} graves
+ * @returns {LifespanChart}
+ */
+export function lifespanChart(graves) {
+  if (graves.length === 0) return { from: 0, to: 0, rows: [] };
+  const from = Math.min(...graves.map((grave) => grave.born));
+  const to = Math.max(...graves.map((grave) => grave.died ?? grave.born));
+  const rows = graves.map((grave) => ({
+    id: grave.id,
+    ticker: grave.ticker,
+    born: grave.born,
+    end: grave.died ?? to,
+    open: grave.died === null,
+    lifespan: grave.lifespan,
+  }));
+  return { from, to, rows };
+}

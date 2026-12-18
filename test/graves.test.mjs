@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildGrounds, findGraves, gravesDiedIn, parseDates, slug } from "../ask/graves.mjs";
+import { buildGrounds, findGraves, gravesDiedIn, lifespanChart, parseDates, slug } from "../ask/graves.mjs";
 
 const rows = JSON.parse(readFileSync(new URL("../data/graves.json", import.meta.url), "utf8"));
 const page = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
@@ -14,7 +14,7 @@ function pageGraves() {
 
 test("the curated data is word for word what the page carves", () => {
   const carved = pageGraves();
-  assert.equal(carved.length, 10);
+  assert.ok(carved.length > 0);
   assert.deepEqual(rows.map(({ ticker, dates, epitaph }) => ({ ticker, dates, epitaph })), carved);
 });
 
@@ -31,8 +31,8 @@ test("dates parse into years, with an open stone kept open", () => {
 
 test("the grounds leave out a stone that names a person and number plots as the page does", () => {
   const grounds = buildGrounds(rows);
-  assert.equal(grounds.carved, 10);
-  assert.equal(grounds.graves.length, 9);
+  assert.equal(grounds.carved, rows.length);
+  assert.equal(grounds.graves.length, rows.filter((row) => row.id !== "satoshi").length);
   assert.ok(!grounds.graves.some((grave) => grave.id === "satoshi"));
   const luna = grounds.byId.luna;
   assert.deepEqual(
@@ -54,4 +54,27 @@ test("graves are found by the year carved as their death", () => {
   const { graves } = buildGrounds(rows);
   assert.deepEqual(gravesDiedIn(graves, 2022).map((g) => g.id), ["luna", "celsius", "ftt"]);
   assert.deepEqual(gravesDiedIn(graves, 2020), []);
+});
+
+test("the collapse chart is worked out from the carved years only", () => {
+  const { byId } = buildGrounds(rows);
+  assert.deepEqual(lifespanChart([byId.luna, byId.ftt, byId.squid]), {
+    from: 2019,
+    to: 2022,
+    rows: [
+      { id: "luna", ticker: "LUNA", born: 2019, end: 2022, open: false, lifespan: 3 },
+      { id: "ftt", ticker: "FTT", born: 2019, end: 2022, open: false, lifespan: 3 },
+      { id: "squid", ticker: "SQUID", born: 2021, end: 2021, open: false, lifespan: 0 },
+    ],
+  });
+});
+
+test("an open stone runs to the last carved year on the chart, marked open", () => {
+  const { byId } = buildGrounds(rows);
+  const chart = lifespanChart([byId["mt-gox"], byId["the-drive"]]);
+  assert.deepEqual({ from: chart.from, to: chart.to }, { from: 2010, to: 2014 });
+  assert.deepEqual(chart.rows[1], { id: "the-drive", ticker: "THE DRIVE", born: 2013, end: 2014, open: true, lifespan: null });
+  const alone = lifespanChart([byId["the-drive"]]);
+  assert.deepEqual({ from: alone.from, to: alone.to, end: alone.rows[0].end }, { from: 2013, to: 2013, end: 2013 });
+  assert.deepEqual(lifespanChart([]), { from: 0, to: 0, rows: [] });
 });

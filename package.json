@@ -8,11 +8,11 @@
     "start": "node server.js",
     "build": "vite build --config web/vite.config.mts",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "node --test \"test/*.test.mjs\" && ./smoke.sh",
+    "test": "node --test test/*.test.mjs && ./smoke.sh",
     "test:e2e": "playwright test -c web/playwright.config.ts"
   },
   "engines": {
-    "node": ">=18"
+    "node": "^20.19.0 || >=22.12.0"
   },
   "dependencies": {
     "@openuidev/lang-core": "1.3.0",
