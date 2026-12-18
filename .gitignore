@@ -1,3 +1,6 @@
 node_modules/
+public/assets/
+test-results/
+playwright-report/
 .DS_Store
 .env

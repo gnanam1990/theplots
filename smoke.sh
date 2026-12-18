@@ -19,4 +19,11 @@ missing=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/definit
 [ "$missing" = "404" ] || { echo "missing path returned $missing, expected 404"; exit 1; }
 echo "unknown path: 404"
 
+answer=$(curl -s -X POST -H 'content-type: application/json' \
+  -d '{"question":"How did LUNA die?"}' "http://127.0.0.1:$PORT/ask")
+case "$answer" in
+  *'"mode":"replay"'*'Tombstone(\"luna\"'*) echo "ask: replay answer" ;;
+  *) echo "ask returned an unexpected answer: $answer"; exit 1 ;;
+esac
+
 echo "smoke test passed"

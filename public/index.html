@@ -19,6 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/ask.css">
+<script type="module" src="/assets/ask.js"></script>
 <style>
   :root{
     --void:#14120F; --earth:#231F1A; --mound:#2C2721;
@@ -123,6 +125,14 @@
     </div>
   </section>
 
+  <section class="ask" aria-labelledby="ask-h">
+    <div class="wrap">
+      <h2 id="ask-h">How did this coin die?</h2>
+      <p class="lede">Ask the grounds. Every answer is read off the stones above: no prices, no forecasts, no names.</p>
+      <div id="ask-root"><noscript>The Ask needs JavaScript. The stones above are all it knows.</noscript></div>
+    </div>
+  </section>
+
   <section class="own">
     <div class="wrap">
       <p class="lede">Plot 00 — reserved</p>
@@ -201,10 +211,15 @@ function headstone(ticker,dates,withSprout){
   </svg>`;
 }
 
+// The anchor the Ask links to: "MT. GOX" -> plot-mt-gox.
+function slug(t){ return t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
+
 const plots = document.getElementById("plots");
 GRAVES.forEach(([t,d,say])=>{
   const el = document.createElement("figure");
   el.className = "plot";
+  el.id = "plot-" + slug(t);
+  el.tabIndex = -1;
   el.innerHTML = headstone(t,d,false) + `<figcaption class="say">${say}</figcaption>`;
   plots.appendChild(el);
 });
