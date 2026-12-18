@@ -50,3 +50,17 @@ test("the static grounds still serve as before", async () => {
   assert.equal((await fetch(`${BASE}/definitely-not-here`)).status, 404);
   assert.equal((await fetch(`${BASE}/data/graves.json`)).status, 404);
 });
+
+test("a null byte in the path is refused and the server keeps serving", async () => {
+  assert.equal((await fetch(`${BASE}/%00`)).status, 400);
+  assert.equal((await fetch(`${BASE}/`)).status, 200);
+});
+
+test("a spoofed X-Forwarded-For does not escape the rate limit", async () => {
+  const statuses = [];
+  for (let i = 0; i < 25; i += 1) {
+    const response = await ask(JSON.stringify({ question: "How did LUNA die?" }), { "content-type": "application/json", "x-forwarded-for": `10.0.0.${i}` });
+    statuses.push(response.status);
+  }
+  assert.ok(statuses.includes(429), statuses.join(","));
+});

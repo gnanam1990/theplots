@@ -1,6 +1,6 @@
 import { createLibrary, defineComponent, useTriggerAction } from "@openuidev/react-lang";
 import { createContext, useContext } from "react";
-import { ACTIONS, DESCRIPTIONS, groundsProps, noticeProps, obituaryProps, plotsIndexProps, tombstoneProps } from "../../ask/spec.mjs";
+import { ACTIONS, DESCRIPTIONS, groundsProps, noticeProps, obituaryProps, plotsIndexProps, titleText, tombstoneProps } from "../../ask/spec.mjs";
 
 /** One curated stone, as the server's facts give it. The generated program only carries its id. */
 export interface HostGrave {
@@ -167,9 +167,11 @@ const Grounds = defineComponent({
   description: DESCRIPTIONS.Grounds,
   props: groundsProps,
   component: function GroundsView({ props, renderNode }) {
+    const { graves } = useContext(HostDataContext);
+    const title = titleText(props.title, Object.values(graves));
     return (
-      <section className="ask-screen" aria-label={props.title}>
-        <h3>{props.title}</h3>
+      <section className="ask-screen" aria-label={title}>
+        <h3>{title}</h3>
         <div className="ask-blocks">{renderNode(props.blocks)}</div>
       </section>
     );

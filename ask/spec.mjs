@@ -49,8 +49,42 @@ const ObituarySpec = defineComponent({ name: "Obituary", description: DESCRIPTIO
 const PlotsIndexSpec = defineComponent({ name: "PlotsIndex", description: DESCRIPTIONS.PlotsIndex, props: plotsIndexProps, component: null });
 const NoticeSpec = defineComponent({ name: "Notice", description: DESCRIPTIONS.Notice, props: noticeProps, component: null });
 
+/**
+ * Headings the host writes. The model picks one of the keys the request offers, so it never
+ * writes free text: no name, figure or forecast can reach the page through the title.
+ * "{ticker}" is filled in by the host from the one grave on screen.
+ */
+export const TITLES = /** @type {const} */ ({
+  how_buried: "How {ticker} was buried",
+  the_stone: "What the stone says",
+  stones_asked: "The stones you asked about",
+  that_year: "The graves of that year",
+  every_plot: "Every plot in the grounds",
+  not_buried: "Not buried yet",
+  living: "The grounds keep only the dead",
+  no_advice: "No forecasts in the grounds",
+  no_people: "Only the coin gets a stone",
+  no_record: "Only the stone survives",
+  no_year: "No stone carries that year",
+  help: "Walk the grounds",
+});
+
+/** @typedef {keyof typeof TITLES} TitleKey */
+export const TITLE_KEYS = /** @type {[TitleKey, ...TitleKey[]]} */ (Object.keys(TITLES));
+
+/**
+ * The heading text for a key. A "{ticker}" title needs exactly one grave.
+ * @param {TitleKey} key
+ * @param {readonly { ticker: string }[]} graves
+ */
+export function titleText(key, graves) {
+  const text = TITLES[key];
+  if (!text.includes("{ticker}")) return text;
+  return graves.length === 1 ? text.replace("{ticker}", graves[0].ticker) : TITLES.stones_asked;
+}
+
 export const groundsProps = z.object({
-  title: z.string().describe("A short heading, at most sixty characters: no digits, no people, no projects outside the request, no prices or advice"),
+  title: z.enum(TITLE_KEYS).describe("One heading key that the request offers in titles"),
   blocks: z.array(z.union([TombstoneSpec.ref, ObituarySpec.ref, PlotsIndexSpec.ref, NoticeSpec.ref])).describe("One to four blocks in reading order"),
 });
 

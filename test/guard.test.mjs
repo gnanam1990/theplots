@@ -25,3 +25,11 @@ test("plain memorial text passes", () => {
     assert.equal(bannedReason(text), null, text);
   }
 });
+
+test("zero-width characters, lookalike letters and plurals do not slip past the lists", () => {
+  assert.equal(bannedReason("Why bit\u200bcoin lived"), "living");
+  assert.equal(bannedReason("Bitc\u043ein rises"), "living");
+  assert.equal(bannedReason("Bitcoins and ethers"), "living");
+  assert.equal(bannedReason("should i b\u200buy LUNA"), "advice");
+  assert.equal(bannedReason("Do\u200d Kwon"), "person");
+});

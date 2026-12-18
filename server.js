@@ -33,6 +33,8 @@ const RATE_LIMIT = 20;
 const MAX_TRACKED_CLIENTS = 5000;
 const MAX_LIVE_IN_FLIGHT = 4;
 const LIVE_TIMEOUT_MS = 15_000;
+// A cost cap for live mode across all clients: beyond it, answers come from replay.
+const MAX_LIVE_PER_MINUTE = 60;
 
 let askReady;
 function loadAsk() {
@@ -45,6 +47,10 @@ function loadAsk() {
     const rows = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "graves.json"), "utf8"));
     return { grounds: buildGrounds(rows), answerQuestion, live: liveModel(createLiveModel) };
   })();
+  // A failed load is not cached: the next question tries again.
+  askReady.catch(() => {
+    askReady = undefined;
+  });
   return askReady;
 }
 
@@ -65,8 +71,12 @@ function liveModel(createLiveModel) {
     return undefined;
   }
   let inFlight = 0;
+  let recent = [];
   return async (system, user) => {
-    if (inFlight >= MAX_LIVE_IN_FLIGHT) throw new Error("live model busy");
+    const now = Date.now();
+    recent = recent.filter((t) => now - t < RATE_WINDOW_MS);
+    if (inFlight >= MAX_LIVE_IN_FLIGHT || recent.length >= MAX_LIVE_PER_MINUTE) throw new Error("live model busy");
+    recent.push(now);
     inFlight += 1;
     try {
       return await model(system, user);
@@ -77,10 +87,17 @@ function liveModel(createLiveModel) {
 }
 
 const hits = new Map();
-/** The client address: the rightmost forwarded entry, which the platform proxy appends. */
+/**
+ * The client address. X-Forwarded-For is trusted only when TRUST_PROXY=1 says a platform proxy
+ * (Railway's edge) sits in front and appends the real address as the rightmost entry.
+ * Otherwise any client could pick its own rate-limit bucket.
+ */
 function clientOf(req) {
-  const forwarded = String(req.headers["x-forwarded-for"] || "").split(",").map((s) => s.trim()).filter(Boolean);
-  return forwarded[forwarded.length - 1] || req.socket.remoteAddress || "unknown";
+  if (process.env.TRUST_PROXY === "1") {
+    const forwarded = String(req.headers["x-forwarded-for"] || "").split(",").map((s) => s.trim()).filter(Boolean);
+    if (forwarded.length > 0) return forwarded[forwarded.length - 1];
+  }
+  return req.socket.remoteAddress || "unknown";
 }
 function limited(req) {
   const now = Date.now();
@@ -108,23 +125,19 @@ function handleAsk(req, res) {
   if (!/^application\/json\b/i.test(req.headers["content-type"] || "")) return sendJson(res, 415, { error: "send JSON" });
   if (limited(req)) return sendJson(res, 429, { error: "too many questions; wait a minute" }, { "Retry-After": "60" });
 
-  const tooLarge = () => sendJson(res, 413, { error: "question is too large" }, { Connection: "close" });
-  if (Number(req.headers["content-length"] || 0) > MAX_BODY_BYTES) {
-    tooLarge();
-    req.resume();
-    return;
-  }
+  // Answers 413, then closes the connection once the answer is out, so nothing more is read.
+  const tooLarge = () => {
+    res.on("finish", () => req.destroy());
+    sendJson(res, 413, { error: "question is too large" }, { Connection: "close" });
+  };
+  if (Number(req.headers["content-length"] || 0) > MAX_BODY_BYTES) return tooLarge();
 
   const chunks = [];
   let size = 0;
   let refused = false;
   req.on("data", (chunk) => {
     size += chunk.length;
-    if (refused) {
-      // Drain a little so the client can read the 413, then cut a sender that keeps going.
-      if (size > MAX_BODY_BYTES * 32) req.destroy();
-      return;
-    }
+    if (refused) return;
     if (size > MAX_BODY_BYTES) {
       refused = true;
       chunks.length = 0;
@@ -163,10 +176,12 @@ http
     } catch {
       return send(res, 400, "bad request", TYPES[".txt"]);
     }
+    // fs throws synchronously on a NUL byte, which would take the whole server down.
+    if (rel.includes("\0")) return send(res, 400, "bad request", TYPES[".txt"]);
     if (rel.endsWith("/")) rel += "index.html";
 
     const file = path.join(ROOT, path.normalize(rel));
-    if (!file.startsWith(ROOT)) return send(res, 403, "forbidden", TYPES[".txt"]);
+    if (!file.startsWith(ROOT + path.sep)) return send(res, 403, "forbidden", TYPES[".txt"]);
 
     fs.readFile(file, (err, buf) => {
       if (err) {

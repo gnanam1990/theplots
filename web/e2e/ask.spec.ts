@@ -14,6 +14,8 @@ test.beforeEach(async ({ page }) => {
 test("How did LUNA die? builds a tombstone and an obituary from the curated stone", async ({ page }) => {
   await ask(page, "How did LUNA die?");
   await expect(page.getByTestId("ask-mode")).toContainText("Replay");
+  // The program carries a heading key; the host writes the words.
+  await expect(page.getByRole("heading", { name: "How LUNA was buried" })).toBeVisible();
   await expect(page.getByTestId("tombstone-luna")).toBeVisible();
   const obituary = page.getByTestId("obituary-luna");
   await expect(obituary).toContainText("Lived about 3 years, 2019 to 2022.");

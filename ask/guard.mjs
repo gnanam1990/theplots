@@ -32,14 +32,30 @@ const ADVICE = [
   "trade", "trading", "worth", "go up", "go down",
 ];
 
-/** Lower-case words separated by single spaces, padded so " term " matches whole words only. */
+/** Cyrillic and Greek letters that look like Latin ones, folded so "Bitcоin" reads as "bitcoin". */
+const LOOKALIKES = /** @type {Readonly<Record<string, string>>} */ ({
+  а: "a", в: "b", е: "e", ё: "e", і: "i", ї: "i", ј: "j", к: "k", м: "m", н: "h", о: "o", р: "p", с: "c",
+  т: "t", у: "y", х: "x", ѕ: "s", ԁ: "d", ԛ: "q", ԝ: "w", α: "a", β: "b", ε: "e", η: "n", ι: "i", κ: "k",
+  ν: "v", ο: "o", ρ: "p", τ: "t", υ: "u", χ: "x", ω: "w",
+});
+
+/**
+ * Lower-case words separated by single spaces, padded so " term " matches whole words only.
+ * Compatibility forms are folded (NFKC), zero-width and other format characters and
+ * combining marks are removed rather than turned into spaces, and lookalike letters fold to Latin.
+ */
 function words(/** @type {string} */ text) {
-  return ` ${text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
+  const folded = text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\p{Cf}\p{M}]/gu, "")
+    .replace(/./gu, (letter) => LOOKALIKES[letter] ?? letter);
+  return ` ${folded.replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
 }
 
-/** @param {string} text @param {readonly string[]} terms */
-function mentions(text, terms) {
-  return terms.some((term) => text.includes(` ${term} `));
+/** Whole-word match, also catching a plain plural ("bitcoins"). */
+function mentions(/** @type {string} */ text, /** @type {readonly string[]} */ terms) {
+  return terms.some((term) => text.includes(` ${term} `) || text.includes(` ${term}s `));
 }
 
 /** A courtesy title before a capitalised name, or an @handle. */

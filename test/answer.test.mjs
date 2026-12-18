@@ -6,7 +6,7 @@ import { answerQuestion } from "../ask/answer.mjs";
 import { createLiveModel, extractProgram } from "../ask/live.mjs";
 
 const grounds = buildGrounds(JSON.parse(readFileSync(new URL("../data/graves.json", import.meta.url), "utf8")));
-const LIVE_PROGRAM = ['root = Grounds("The stable one", [obit])', 'obit = Obituary("luna")'].join("\n");
+const LIVE_PROGRAM = ['root = Grounds("the_stone", [obit])', 'obit = Obituary("luna")'].join("\n");
 
 test("replay mode needs no key and labels itself", async () => {
   const answer = await answerQuestion("How did LUNA die?", { grounds });

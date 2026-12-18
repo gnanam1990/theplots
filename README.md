@@ -43,7 +43,8 @@ theplots/
   - "What was FTT's last post?" gives a notice that only the stone survives.
   - "Bury $FOO" gives a notice that it is not buried yet.
 - Code decides what a question may show (`ask/program.mjs`, `planAnswer`). In live mode the
-  model only chooses the title, the blocks and their order. It never writes a fact.
+  model only chooses blocks, their order, and one of the heading keys the question offers.
+  It never writes text: every heading and notice is a host phrase.
   Components carry grave ids, and the page draws every name, date, epitaph and number from
   `data/graves.json`. The lifespan ("Lived about 3 years") is worked out in code.
 
@@ -68,14 +69,21 @@ Checks: `npm run typecheck`, `npm test` (unit, server and smoke), `npm run test:
   Only known components, only the grave ids the question allows, only `ShowStone` on its own
   grave, every grave in an index in order, the required notice, and at most 12,000
   characters, 40 nodes and depth 6. No state, queries or mutations.
-- The model's title is refused if it has digits, a URL or markup, names a person, names a
-  living project, or talks about prices, predictions or trading.
+- The model writes no free text. The `Grounds` title is an enum of host phrase keys, and the
+  validator accepts only the keys this question offered. So no person, living project, figure
+  or forecast can reach the page through generated text.
+- Questions that name a person or a living project, or ask about prices, predictions or
+  trading, get a fixed notice. The check folds Unicode (NFKC), strips zero-width characters
+  and folds Cyrillic and Greek lookalike letters first.
 - Anything refused, or a provider error, falls back to the code-built screen, labelled
   "Replay" with the reason.
 - The question reaches the model only inside `<untrusted>` tags. Generated UI cannot move
   money, post, sign or write anything.
-- `POST /ask` caps the body at 2 KB and the question at 500 characters, rate-limits each
-  client to 20 questions a minute, and allows at most 4 live calls at once.
+- `POST /ask` caps the body at 2 KB and the question at 500 characters and rate-limits each
+  client to 20 questions a minute. Live mode allows at most 4 calls at once and 60 a minute
+  in total; past that, answers come from replay. On Railway set `TRUST_PROXY=1` so the
+  limit keys on the address the edge appends to `X-Forwarded-For`. Without it the header is
+  ignored, so a client cannot choose its own bucket.
 
 **Limits (honest)**
 
