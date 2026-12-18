@@ -361,7 +361,7 @@ const Grounds = defineComponent({
             {stats.map((stat) => (
               <div className="ask-stat" key={stat.label}>
                 <dt>{stat.label}</dt>
-                <dd>
+                <dd title={stat.unit ? `${stat.value} ${stat.unit}` : stat.value}>
                   {stat.value}
                   {stat.unit ? <span> {stat.unit}</span> : null}
                 </dd>

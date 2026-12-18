@@ -75,7 +75,11 @@ test("stat plaques in a row, and blocks in a row, share one height", async ({ pa
       }
     }
   }
-  // On a desktop the three plaques sit in one row; on the phone two share a row.
+  // Every plaque value fits without being cut off with an ellipsis.
+  await askExample(page, "Show me the graves from 2022");
+  const clipped = await page.locator('[data-testid="ask-stats"] dd').evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent));
+  expect(clipped).toEqual([]);
+    // On a desktop the three plaques sit in one row; on the phone two share a row.
   await askExample(page, "How did LUNA die?");
   const statRows = await rows(page.locator('[data-testid="ask-stats"] > .ask-stat'));
   expect(statRows.length).toBe(page.viewportSize()!.width >= 640 ? 1 : 2);

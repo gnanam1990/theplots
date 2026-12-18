@@ -343,6 +343,9 @@
   text-overflow: ellipsis;
 }
 @media (max-width: 639px) {
+  .ask-stat {
+    padding: var(--space-3);
+  }
   .ask-stat dd {
     font-size: var(--fs-24);
   }
